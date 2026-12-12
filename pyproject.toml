@@ -1,0 +1,17 @@
+[project]
+name = "skilltrace-evidence-engine"
+version = "0.1.0"
+description = "Evaluate skills using verifiable evidence from public code repositories."
+requires-python = ">=3.11"
+dependencies = []
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+
