@@ -1,0 +1,132 @@
+# Draft rubrics: review and finalize the wording before evaluation.
+python:
+  name: Python
+  aliases: [python, python3]
+  signals:
+    imports: [numpy, pandas, requests, fastapi, django]
+    files: [pyproject.toml, requirements.txt, setup.py]
+    keywords: [python, script, package, module]
+  rubric:
+    Beginner: "DRAFT: Writes basic Python scripts and uses core language features."
+    Intermediate: "DRAFT: Builds reusable modules, handles errors, and uses common libraries."
+    Advanced: "DRAFT: Designs maintainable Python systems with robust interfaces and testing."
+
+sql_databases:
+  name: SQL / Databases
+  aliases: [sql, database, databases, postgresql, mysql, sqlite, mongodb]
+  signals:
+    imports: [sqlalchemy, psycopg, pymysql, sqlite3, pymongo]
+    files: [.sql, migrations, schema.sql]
+    keywords: [select, query, database, migration, transaction]
+  rubric:
+    Beginner: "DRAFT: Reads or writes basic queries or simple database operations."
+    Intermediate: "DRAFT: Models data and performs joins, migrations, or transaction handling."
+    Advanced: "DRAFT: Designs reliable schemas and optimizes complex data access."
+
+machine_learning:
+  name: Machine Learning
+  aliases: [machine learning, scikit-learn, sklearn, xgboost]
+  signals:
+    imports: [sklearn, xgboost, lightgbm, catboost]
+    files: []
+    keywords: [classifier, regression, feature engineering, cross validation]
+  rubric:
+    Beginner: "DRAFT: Applies a basic machine-learning model to prepared data."
+    Intermediate: "DRAFT: Builds and evaluates model pipelines with appropriate metrics."
+    Advanced: "DRAFT: Compares approaches and addresses model validation and deployment concerns."
+
+deep_learning:
+  name: Deep Learning
+  aliases: [deep learning, pytorch, tensorflow, keras]
+  signals:
+    imports: [torch, tensorflow, keras, jax]
+    files: []
+    keywords: [neural network, training loop, backpropagation, gpu]
+  rubric:
+    Beginner: "DRAFT: Uses a deep-learning library to run or train a basic network."
+    Intermediate: "DRAFT: Implements training, validation, and tuning for neural models."
+    Advanced: "DRAFT: Builds or optimizes complex deep-learning systems and training workflows."
+
+llm_applications:
+  name: LLM Applications
+  aliases: [llm, langchain, openai, prompt engineering, rag]
+  signals:
+    imports: [openai, anthropic, langchain, ollama, transformers]
+    files: []
+    keywords: [prompt, completion, embedding, retriever]
+  rubric:
+    Beginner: "Calls an LLM API or local model with a fixed prompt."
+    Intermediate: "Builds prompts dynamically, parses structured output, handles errors or retries."
+    Advanced: "Multi-step orchestration, retrieval, guardrails, caching, or systematic evaluation of outputs."
+
+apis_backend:
+  name: APIs / Backend
+  aliases: [api, apis, backend, fastapi, flask, django, rest api, graphql]
+  signals:
+    imports: [fastapi, flask, django, starlette, uvicorn]
+    files: [routes.py, views.py, main.py, app.py]
+    keywords: [endpoint, request, response, middleware, authentication]
+  rubric:
+    Beginner: "DRAFT: Creates a basic API endpoint or server-side handler."
+    Intermediate: "DRAFT: Builds APIs with validation, persistence, and consistent error handling."
+    Advanced: "DRAFT: Designs scalable backend interfaces and robust service boundaries."
+
+cloud_devops:
+  name: Cloud / DevOps
+  aliases: [cloud, devops, docker, kubernetes, aws, azure, gcp, ci/cd]
+  signals:
+    imports: [boto3, google.cloud, azure]
+    files: [Dockerfile, docker-compose.yml, .github/workflows, .gitlab-ci.yml]
+    keywords: [deploy, pipeline, container, infrastructure, monitoring]
+  rubric:
+    Beginner: "DRAFT: Uses a cloud service or container/deployment configuration."
+    Intermediate: "DRAFT: Automates build or deployment workflows and configures runtime services."
+    Advanced: "DRAFT: Designs reliable infrastructure and operational practices for production systems."
+
+data_engineering:
+  name: Data Engineering
+  aliases: [data engineering, etl, elt, airflow, spark, kafka]
+  signals:
+    imports: [pyspark, airflow, kafka, dask, polars]
+    files: [dags, pipelines, dbt_project.yml]
+    keywords: [etl, ingestion, pipeline, transformation, data quality]
+  rubric:
+    Beginner: "DRAFT: Loads, transforms, or exports data in a repeatable script."
+    Intermediate: "DRAFT: Builds data pipelines with reusable transformations and validation."
+    Advanced: "DRAFT: Designs scalable, observable, and reliable data processing systems."
+
+frontend:
+  name: Frontend
+  aliases: [frontend, front end, react, vue, angular, html, css, javascript]
+  signals:
+    imports: [react, vue, angular, svelte]
+    files: [index.html, package.json, vite.config.js]
+    keywords: [component, state, responsive, accessibility, browser]
+  rubric:
+    Beginner: "DRAFT: Builds basic web pages using markup, styles, or a frontend library."
+    Intermediate: "DRAFT: Creates interactive component-based interfaces with managed state."
+    Advanced: "DRAFT: Designs maintainable frontend architecture and polished user experiences."
+
+testing:
+  name: Testing
+  aliases: [testing, test, pytest, unit testing, integration testing]
+  signals:
+    imports: [pytest, unittest, hypothesis, jest, vitest]
+    files: [test_, _test.py, tests]
+    keywords: [assert, fixture, mock, coverage, regression]
+  rubric:
+    Beginner: "DRAFT: Writes basic tests that check expected behavior."
+    Intermediate: "DRAFT: Tests edge cases and component interactions using fixtures or mocks."
+    Advanced: "DRAFT: Builds comprehensive test strategies and reliable quality gates."
+
+git_collaboration:
+  name: Git / Collaboration
+  aliases: [git, github, version control, pull request, code review]
+  signals:
+    imports: []
+    files: [.github/workflows, .gitignore, CODEOWNERS]
+    keywords: [commit, branch, pull request, review, workflow]
+  rubric:
+    Beginner: "DRAFT: Uses version control to track and share code changes."
+    Intermediate: "DRAFT: Collaborates through branches, reviews, and automated workflows."
+    Advanced: "DRAFT: Establishes effective collaboration practices and maintainable delivery workflows."
