@@ -19,6 +19,7 @@ class LocalBackendConfig(ConfigModel):
     """Settings for local Ollama inference."""
 
     model: str = Field(min_length=1)
+    fallback_model: str | None = None
     num_ctx: int = Field(default=8192, gt=0)
 
 

@@ -14,10 +14,12 @@ def test_load_config() -> None:
     """The checked-in configuration validates against the application schema."""
     config = load_config(PROJECT_ROOT / "config.yaml")
 
-    assert config.backend == "hosted"
+    assert config.backend == "local"
     assert config.top_k == 5
     assert config.chunk_lines == 60
     assert config.chunk_overlap == 10
+    assert config.local.model == "qwen2.5-coder:7b"
+    assert config.local.fallback_model == "qwen2.5-coder:3b"
     assert config.hosted.provider == "gemini"
 
 

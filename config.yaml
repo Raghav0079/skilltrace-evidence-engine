@@ -1,11 +1,12 @@
-backend: hosted
+backend: local
 top_k: 5
 chunk_lines: 60
 chunk_overlap: 10
 min_delay_s: 2.0
 
 local:
-  model: REPLACE_WITH_OLLAMA_MODEL
+  model: qwen2.5-coder:7b
+  fallback_model: qwen2.5-coder:3b
   num_ctx: 8192
 
 hosted:
