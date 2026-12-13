@@ -2,7 +2,7 @@
 
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 Level = Literal["Beginner", "Intermediate", "Advanced"]
 Status = Literal["verified", "claimed_not_verified", "evidence_only"]
