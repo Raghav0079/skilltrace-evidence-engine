@@ -33,7 +33,7 @@ skills:
     level: Beginner
     evidence:
       - file: netlify.toml
-        lines: [1, 3]
+        lines: [1, 2]
       - file: package.json
         lines: [4, 10]
   "Data Engineering":

@@ -5,8 +5,8 @@ skills:
   Python:
     level: Beginner
     evidence:
-      - file: decision-tree-car-classifier.ipynb::cell50
-        lines: [1, 10]
+      - file: decision-tree-car-classifier.ipynb::cell51
+        lines: [1, 7]
   "SQL / Databases":
     level: null
   "Machine Learning":
