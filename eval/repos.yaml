@@ -1,0 +1,17 @@
+# Commit pins resolved on 2026-12-14. Create hand labels before the first evaluation.
+repos:
+  - repo: Raghav0079/FORGE
+    url: https://github.com/Raghav0079/FORGE
+    commit: 6a93908fc8313b37b6868f14707b31ea347ba997
+  - repo: Raghav0079/Secure-EHR-Insight-Clinical-Validator
+    url: https://github.com/Raghav0079/Secure-EHR-Insight-Clinical-Validator
+    commit: 2e1f6edeab65f84e5ffdf1985215291c08ac74fe
+  - repo: abhijain2402/ANN-Regression-Classification
+    url: https://github.com/abhijain2402/ANN-Regression-Classification
+    commit: 461fb76c0842febf70c616d18835602c41f7434d
+  - repo: Ayush-0915/Ayush-Space-Portfolio
+    url: https://github.com/Ayush-0915/Ayush-Space-Portfolio
+    commit: c357b7e112830c972ca91b44f849fd48a785f30b
+  - repo: Raghav0079/Decision-Trees-Car-Evaluation-
+    url: https://github.com/Raghav0079/Decision-Trees-Car-Evaluation-
+    commit: 843fb84be2aeb2aac1d9c2e33978f00349a1c36b
