@@ -20,7 +20,10 @@ def test_load_config() -> None:
     assert config.chunk_overlap == 10
     assert config.local.model == "qwen2.5-coder:7b"
     assert config.local.fallback_model == "qwen2.5-coder:3b"
-    assert config.hosted.provider == "gemini"
+    assert config.hosted.provider == "nvidia"
+    assert config.hosted.gemini.model == "gemini-3.8-flash"
+    assert config.hosted.groq.model == "qwen/qwen3.8-27b"
+    assert config.hosted.nvidia.model == "nvidia/nemotron-3.5-super-vl-120b-a12b"
 
 
 def test_load_config_rejects_invalid_backend(tmp_path: Path) -> None:

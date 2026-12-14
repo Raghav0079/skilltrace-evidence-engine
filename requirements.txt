@@ -1,4 +1,6 @@
+openai>=1.68,<3
 ollama>=0.5,<1
+python-dotenv>=1.0,<2
 PyYAML>=6.0,<7
 pydantic>=2.10,<3
 pytest>=8.3,<9

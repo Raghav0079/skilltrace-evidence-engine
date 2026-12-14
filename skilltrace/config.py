@@ -29,14 +29,21 @@ class HostedProviderConfig(ConfigModel):
     base_url: AnyHttpUrl
     api_key_env: str = Field(min_length=1)
     model: str = Field(min_length=1)
+    min_delay_s: float | None = Field(default=None, ge=0)
 
 
 class HostedBackendConfig(ConfigModel):
     """Provider selection and settings for hosted inference."""
 
-    provider: Literal["gemini", "groq"]
+    provider: Literal["gemini", "groq", "nvidia"]
     gemini: HostedProviderConfig
     groq: HostedProviderConfig
+    nvidia: HostedProviderConfig
+
+    @property
+    def selected(self) -> HostedProviderConfig:
+        """Return the configuration for the selected provider."""
+        return getattr(self, self.provider)
 
 
 class AppConfig(ConfigModel):

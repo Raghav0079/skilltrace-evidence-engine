@@ -10,12 +10,20 @@ local:
   num_ctx: 8192
 
 hosted:
-  provider: gemini
+  # NVIDIA free endpoints offer up to 40 RPM for most models; check your dashboard.
+  provider: nvidia
   gemini:
     base_url: https://generativelanguage.googleapis.com/v1beta/openai/
     api_key_env: GEMINI_API_KEY
-    model: REPLACE_WITH_GEMINI_MODEL
+    model: gemini-3.8-flash
+    min_delay_s: 4.0
   groq:
     base_url: https://api.groq.com/openai/v1
     api_key_env: GROQ_API_KEY
-    model: REPLACE_WITH_GROQ_MODEL
+    model: qwen/qwen3.8-27b
+    min_delay_s: 2.0
+  nvidia:
+    base_url: https://integrate.api.nvidia.com/v1
+    api_key_env: NVIDIA_API_KEY
+    model: nvidia/nemotron-3.5-super-vl-120b-a12b
+    min_delay_s: 1.5
