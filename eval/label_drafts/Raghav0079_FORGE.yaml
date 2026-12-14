@@ -1,0 +1,54 @@
+# DRAFT FOR OWNER REVIEW — NOT APPROVED GROUND TRUTH.
+repo: Raghav0079/FORGE
+commit: 6a93908fc8313b37b6868f14707b31ea347ba997
+skills:
+  Python:
+    level: null
+  "SQL / Databases":
+    level: Intermediate
+    evidence:
+      - file: backend/src/main/resources/db/migration/V1__init_schema.sql
+        lines: [37, 45]
+      - file: backend/src/main/resources/db/migration/V1__init_schema.sql
+        lines: [50, 82]
+  "Machine Learning":
+    level: null
+  "Deep Learning":
+    level: null
+  "LLM Applications":
+    level: null
+  "APIs / Backend":
+    level: Intermediate
+    evidence:
+      - file: backend/src/main/java/com/forge/backend/controller/TaskController.java
+        lines: [38, 67]
+      - file: backend/src/main/java/com/forge/backend/controller/TaskController.java
+        lines: [85, 105]
+  "Cloud / DevOps":
+    level: Intermediate
+    evidence:
+      - file: docker-compose.yml
+        lines: [3, 19]
+      - file: .github/workflows/ci.yml
+        lines: [71, 80]
+  "Data Engineering":
+    level: null
+  Frontend:
+    level: Intermediate
+    evidence:
+      - file: frontend/src/Dashboard.tsx
+        lines: [49, 73]
+      - file: frontend/src/Dashboard.tsx
+        lines: [90, 100]
+  Testing:
+    level: Advanced
+    evidence:
+      - file: .github/workflows/ci.yml
+        lines: [11, 69]
+  "Git / Collaboration":
+    level: Intermediate
+    evidence:
+      - file: .github/workflows/ci.yml
+        lines: [3, 7]
+      - file: .github/workflows/ci.yml
+        lines: [47, 55]

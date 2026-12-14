@@ -1,0 +1,61 @@
+# DRAFT FOR OWNER REVIEW — NOT APPROVED GROUND TRUTH.
+repo: Ayush-0915/Ayush-Space-Portfolio
+commit: c357b7e112830c972ca91b44f849fd48a785f30b
+skills:
+  Python:
+    level: null
+  "SQL / Databases":
+    level: Intermediate
+    evidence:
+      - file: supabase/migrations/0001_chat_persistence.sql
+        lines: [11, 43]
+      - file: supabase/migrations/0001_chat_persistence.sql
+        lines: [45, 74]
+  "Machine Learning":
+    level: null
+  "Deep Learning":
+    level: null
+  "LLM Applications":
+    level: Intermediate
+    evidence:
+      - file: lib/groq/prompt.ts
+        lines: [7, 22]
+      - file: app/api/chat/route.ts
+        lines: [253, 276]
+  "APIs / Backend":
+    level: Intermediate
+    evidence:
+      - file: app/api/chat/route.ts
+        lines: [80, 140]
+      - file: app/api/chat/route.ts
+        lines: [253, 276]
+  "Cloud / DevOps":
+    level: Beginner
+    evidence:
+      - file: netlify.toml
+        lines: [1, 3]
+      - file: package.json
+        lines: [4, 10]
+  "Data Engineering":
+    level: null
+  Frontend:
+    level: Intermediate
+    evidence:
+      - file: components/chat/nexus-chat-window.tsx
+        lines: [61, 77]
+      - file: components/chat/nexus-chat-window.tsx
+        lines: [116, 180]
+  Testing:
+    level: Intermediate
+    evidence:
+      - file: tests/verify-chat-security.mjs
+        lines: [47, 72]
+      - file: tests/verify-chat-security.mjs
+        lines: [89, 110]
+  "Git / Collaboration":
+    level: Beginner
+    evidence:
+      - file: CONTRIBUTING.md
+        lines: [15, 25]
+      - file: CONTRIBUTING.md
+        lines: [79, 90]

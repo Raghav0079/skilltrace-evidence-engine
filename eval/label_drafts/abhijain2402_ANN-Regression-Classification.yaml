@@ -1,0 +1,39 @@
+# DRAFT FOR OWNER REVIEW — NOT APPROVED GROUND TRUTH.
+repo: abhijain2402/ANN-Regression-Classification
+commit: 461fb76c0842febf70c616d18835602c41f7434d
+skills:
+  Python:
+    level: Beginner
+    evidence:
+      - file: ANN_Model_regression.ipynb::cell17
+        lines: [1, 17]
+  "SQL / Databases":
+    level: null
+  "Machine Learning":
+    level: Intermediate
+    evidence:
+      - file: ANN_Model_regression.ipynb::cell8
+        lines: [1, 2]
+      - file: ANN_Model_regression.ipynb::cell20
+        lines: [1, 10]
+  "Deep Learning":
+    level: Intermediate
+    evidence:
+      - file: ANN_Model_regression.ipynb::cell15
+        lines: [1, 17]
+      - file: ANN_Model_regression.ipynb::cell17
+        lines: [1, 35]
+  "LLM Applications":
+    level: null
+  "APIs / Backend":
+    level: null
+  "Cloud / DevOps":
+    level: null
+  "Data Engineering":
+    level: null
+  Frontend:
+    level: null
+  Testing:
+    level: null
+  "Git / Collaboration":
+    level: null

@@ -1,0 +1,34 @@
+# DRAFT FOR OWNER REVIEW — NOT APPROVED GROUND TRUTH.
+repo: Raghav0079/Decision-Trees-Car-Evaluation-
+commit: 843fb84be2aeb2aac1d9c2e33978f00349a1c36b
+skills:
+  Python:
+    level: Beginner
+    evidence:
+      - file: decision-tree-car-classifier.ipynb::cell50
+        lines: [1, 10]
+  "SQL / Databases":
+    level: null
+  "Machine Learning":
+    level: Intermediate
+    evidence:
+      - file: decision-tree-car-classifier.ipynb::cell43
+        lines: [1, 5]
+      - file: decision-tree-car-classifier.ipynb::cell57
+        lines: [1, 7]
+  "Deep Learning":
+    level: null
+  "LLM Applications":
+    level: null
+  "APIs / Backend":
+    level: null
+  "Cloud / DevOps":
+    level: null
+  "Data Engineering":
+    level: null
+  Frontend:
+    level: null
+  Testing:
+    level: null
+  "Git / Collaboration":
+    level: null

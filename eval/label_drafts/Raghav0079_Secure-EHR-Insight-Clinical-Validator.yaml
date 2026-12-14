@@ -1,0 +1,68 @@
+# DRAFT FOR OWNER REVIEW — NOT APPROVED GROUND TRUTH.
+# Review note: README describes Groq, but src/guardrails/config.yml configures DeepSeek.
+repo: Raghav0079/Secure-EHR-Insight-Clinical-Validator
+commit: 2e1f6edeab65f84e5ffdf1985215291c08ac74fe
+skills:
+  Python:
+    level: Intermediate
+    evidence:
+      - file: src/api/main.py
+        lines: [23, 36]
+      - file: src/api/main.py
+        lines: [98, 123]
+  "SQL / Databases":
+    level: Intermediate
+    evidence:
+      - file: src/api/main.py
+        lines: [109, 123]
+      - file: src/database/schema.sql
+        lines: [1, 32]
+  "Machine Learning":
+    level: Beginner
+    evidence:
+      - file: scripts/04_generate_embeddings.py
+        lines: [12, 18]
+      - file: scripts/04_generate_embeddings.py
+        lines: [59, 67]
+  "Deep Learning":
+    level: Beginner
+    evidence:
+      - file: scripts/04_generate_embeddings.py
+        lines: [12, 18]
+  "LLM Applications":
+    level: Advanced
+    evidence:
+      - file: src/api/main.py
+        lines: [105, 123]
+      - file: src/api/main.py
+        lines: [136, 151]
+  "APIs / Backend":
+    level: Intermediate
+    evidence:
+      - file: src/api/main.py
+        lines: [18, 36]
+      - file: src/api/main.py
+        lines: [98, 123]
+  "Cloud / DevOps":
+    level: Beginner
+    evidence:
+      - file: readme.md
+        lines: [24, 30]
+  "Data Engineering":
+    level: Intermediate
+    evidence:
+      - file: scripts/01_ingest_baseline_data.py
+        lines: [31, 39]
+      - file: scripts/04_generate_embeddings.py
+        lines: [31, 39]
+  Frontend:
+    level: Beginner
+    evidence:
+      - file: src/ui/app.py
+        lines: [11, 26]
+      - file: src/ui/app.py
+        lines: [35, 58]
+  Testing:
+    level: null
+  "Git / Collaboration":
+    level: null
