@@ -32,9 +32,7 @@ def estimate_prompt_tokens(system: str, user: str) -> int:
 
 def _render_user_prompt(skill: SkillDefinition, chunks: list[Chunk]) -> str:
     """Render the rubric and numbered evidence candidates."""
-    rubric = "\n".join(
-        f"- {level}: {description}" for level, description in skill.rubric.items()
-    )
+    rubric = "\n".join(f"- {level}: {description}" for level, description in skill.rubric.items())
     sections = [
         f"Skill: {skill.name}",
         "Rubric:",
