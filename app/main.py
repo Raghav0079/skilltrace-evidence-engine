@@ -25,10 +25,7 @@ def _render_profile(backend: str, profile: Profile) -> None:
     metric_columns[1].metric("LLM calls", metrics.llm_calls)
     metric_columns[2].metric("Cache hits", metrics.cache_hits)
     metric_columns[3].metric("Retries", metrics.retries)
-    st.caption(
-        f"Model: {metrics.model} · Tokens in/out: "
-        f"{metrics.tokens_in}/{metrics.tokens_out}"
-    )
+    st.caption(f"Model: {metrics.model} · Tokens in/out: {metrics.tokens_in}/{metrics.tokens_out}")
 
     if not profile.skills:
         st.info("No skills were found in the resume or repository evidence.")
@@ -49,8 +46,7 @@ def _render_profile(backend: str, profile: Profile) -> None:
             with st.expander(f"Evidence for {entry.skill} ({len(entry.evidence)})"):
                 for evidence in entry.evidence:
                     st.caption(
-                        f"{evidence.repo}/{evidence.file}:"
-                        f"{evidence.start_line}-{evidence.end_line}"
+                        f"{evidence.repo}/{evidence.file}:{evidence.start_line}-{evidence.end_line}"
                     )
                     st.code(evidence.quote)
                     st.write(evidence.rationale)
@@ -77,9 +73,7 @@ def main() -> None:
     """Render the input form and assessment results."""
     st.set_page_config(page_title="SkillTrace Evidence Engine", layout="wide")
     st.title("SkillTrace Evidence Engine")
-    st.write(
-        "Assess resume skill claims against cited evidence in public GitHub repositories."
-    )
+    st.write("Assess resume skill claims against cited evidence in public GitHub repositories.")
 
     with st.form("assessment"):
         repo_text = st.text_area(
