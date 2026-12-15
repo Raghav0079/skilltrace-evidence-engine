@@ -402,7 +402,7 @@ def run_evaluation(
             for backend in backends:
                 progress(f"{spec.repo}@{spec.commit[:8]} ({backend}): verified pipeline")
                 try:
-                    profile = _run_verified(
+                    profile, verified_errors = _run_verified(
                         spec,
                         backend,
                         neutral_resume,

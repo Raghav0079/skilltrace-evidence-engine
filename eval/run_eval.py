@@ -77,7 +77,7 @@ def _macro_averages(results: list[dict[str, object]]) -> dict[str, object]:
             metrics = [
                 EvaluationMetrics.model_validate(result[condition]["metrics"])
                 for result in backend_results
-                if result[condition]["status"] == "completed"
+                if result[condition]["status"] in {"completed", "partial"}
             ]
             if not metrics:
                 continue
@@ -146,7 +146,7 @@ def _markdown_report(document: dict[str, object]) -> str:
             lines.append(
                 f"| {result['repo']} | {result['backend']} | {condition} | "
                 + " | ".join(rendered)
-                + " | completed |"
+                + f" | {run['status']} |"
             )
 
     aggregates = cast(dict[str, dict[str, object]], document["macro_averages"])
@@ -198,6 +198,11 @@ def _markdown_report(document: dict[str, object]) -> str:
                 f"missed={failures['missed_ground_truth_skills']}; "
                 f"level mismatches={failures['level_mismatches']}"
             )
+            for error in run.get("skill_errors", []):
+                lines.append(
+                    f"  - {error['skill']} ({error['stage']}): "
+                    f"{error['error_type']}: {error['error']}"
+                )
     return "\n".join(lines) + "\n"
 
 

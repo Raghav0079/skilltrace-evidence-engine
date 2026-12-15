@@ -149,7 +149,7 @@ def test_evaluation_records_backend_failures_without_losing_other_conditions(
         raise RuntimeError("model unavailable")
 
     monkeypatch.setattr(runner, "_run_verified", fail_verified_run)
-    monkeypatch.setattr(runner, "_run_without_verifier", lambda *args, **kwargs: ({}, {}))
+    monkeypatch.setattr(runner, "_run_without_verifier", lambda *args, **kwargs: ({}, {}, []))
     result = run_evaluation(
         repos_path=PROJECT_ROOT / "eval" / "repos.yaml",
         labels_dir=PROJECT_ROOT / "eval" / "labels",
