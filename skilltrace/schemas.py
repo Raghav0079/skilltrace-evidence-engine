@@ -76,6 +76,16 @@ class JudgeResult(SchemaModel):
     confidence: float = Field(ge=0, le=1)
 
 
+class VerifiedResult(SchemaModel):
+    """A judge result after evidence verification and level resolution."""
+
+    skill: str
+    level: Level | None
+    evidence: list[EvidenceItem]
+    dropped_evidence: list[EvidenceItem] = Field(default_factory=list)
+    confidence: float | None = Field(ge=0, le=1)
+
+
 class SupportVerdict(SchemaModel):
     """LLM assessment of whether a citation supports a skill and level."""
 
