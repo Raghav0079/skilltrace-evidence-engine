@@ -77,6 +77,7 @@ def _macro_averages(results: list[dict[str, object]]) -> dict[str, object]:
             metrics = [
                 EvaluationMetrics.model_validate(result[condition]["metrics"])
                 for result in backend_results
+                if result[condition]["status"] == "completed"
             ]
             if not metrics:
                 continue
@@ -117,11 +118,21 @@ def _markdown_report(document: dict[str, object]) -> str:
         "",
         "Label-span match is a citation-overlap proxy, not conclusive proof of hallucination.",
         "",
-        "| Repository | Backend | Condition | P | R | F1 | Exact level | Within one | Span match |",
-        "| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |",
+        (
+            "| Repository | Backend | Condition | P | R | F1 | Exact level | "
+            "Within one | Span match | Result |"
+        ),
+        "| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |",
     ]
     for result in results:
         for condition in CONDITIONS:
+            run = result[condition]
+            if run["status"] == "failed":
+                lines.append(
+                    f"| {result['repo']} | {result['backend']} | {condition} | — | — | — | — | "
+                    f"— | — | failed: {run['error_type']} |"
+                )
+                continue
             metrics = EvaluationMetrics.model_validate(result[condition]["metrics"])
             values = (
                 metrics.skill_detection.precision,
@@ -135,7 +146,7 @@ def _markdown_report(document: dict[str, object]) -> str:
             lines.append(
                 f"| {result['repo']} | {result['backend']} | {condition} | "
                 + " | ".join(rendered)
-                + " |"
+                + " | completed |"
             )
 
     aggregates = cast(dict[str, dict[str, object]], document["macro_averages"])
@@ -169,6 +180,24 @@ def _markdown_report(document: dict[str, object]) -> str:
             f"R={skill_metrics.recall:.3f}, F1={skill_metrics.f1:.3f} "
             "(illustrative, label-derived claims)"
         )
+
+    lines.extend(["", "## Failure analysis", ""])
+    for result in results:
+        for condition in CONDITIONS:
+            run = result[condition]
+            if run["status"] == "failed":
+                lines.append(
+                    f"- **{result['repo']} / {result['backend']} / {condition}:** "
+                    f"evaluation failed with {run['error_type']}: {run['error']}"
+                )
+                continue
+            failures = cast(dict[str, object], run["failures"])
+            lines.append(
+                f"- **{result['repo']} / {result['backend']} / {condition}:** "
+                f"false positives={failures['false_positive_skills']}; "
+                f"missed={failures['missed_ground_truth_skills']}; "
+                f"level mismatches={failures['level_mismatches']}"
+            )
     return "\n".join(lines) + "\n"
 
 
@@ -183,6 +212,7 @@ def main() -> int:
         cache_dir=args.cache_dir,
         backends=tuple(args.backends),
         repo_filter=set(args.repos_filter) if args.repos_filter else None,
+        progress=lambda message: print(message, flush=True),
     )
     document["macro_averages"] = _macro_averages(document["results"])
 
@@ -198,7 +228,7 @@ def main() -> int:
     report_path.write_text(_markdown_report(document), encoding="utf-8")
     print(f"JSON results: {output}")
     print(f"Markdown report: {report_path}")
-    return 0
+    return 0 if document["status"] == "complete" else 1
 
 
 if __name__ == "__main__":

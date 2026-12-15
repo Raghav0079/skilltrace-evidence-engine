@@ -1,0 +1,400 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-15T10:50:45.524701+00:00",
+  "protocol": {
+    "repository_snapshot": "Pinned to eval/repos.yaml commit SHAs.",
+    "skill_detection": "Counts only predictions with at least one evidence citation.",
+    "citation_metric": "Label-span overlap proxy; non-overlap is not conclusive proof of hallucination.",
+    "resume_only_baseline": "Illustrative only: synthetic resume claims are derived from ground-truth labels and are not an independent accuracy baseline."
+  },
+  "results": [
+    {
+      "repo": "Raghav0079/FORGE",
+      "commit": "6a93908fc8313b37b6868f14707b31ea347ba997",
+      "backend": "hosted",
+      "resume_only_baseline": {
+        "source": "synthetic resume generated from ground-truth labels; illustrative only",
+        "claimed_skills": [
+          "APIs / Backend",
+          "Cloud / DevOps",
+          "Frontend",
+          "Git / Collaboration",
+          "SQL / Databases",
+          "Testing"
+        ],
+        "metrics": {
+          "skill_detection": {
+            "true_positives": 6,
+            "false_positives": 0,
+            "false_negatives": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "levels": {
+            "compared": 0,
+            "exact_accuracy": null,
+            "within_one_accuracy": null
+          },
+          "citations": {
+            "cited_spans": 0,
+            "matching_label_spans": 0,
+            "label_span_match_rate": null
+          }
+        }
+      },
+      "verified": {
+        "metrics": {
+          "skill_detection": {
+            "true_positives": 4,
+            "false_positives": 1,
+            "false_negatives": 2,
+            "precision": 0.8,
+            "recall": 0.6666666666666666,
+            "f1": 0.7272727272727272
+          },
+          "levels": {
+            "compared": 4,
+            "exact_accuracy": 0.5,
+            "within_one_accuracy": 1.0
+          },
+          "citations": {
+            "cited_spans": 10,
+            "matching_label_spans": 1,
+            "label_span_match_rate": 0.1
+          }
+        },
+        "predictions": {
+          "Cloud / DevOps": {
+            "level": "Intermediate",
+            "evidence": [
+              {
+                "file": ".github/workflows/ci.yml",
+                "lines": [
+                  51,
+                  55
+                ]
+              },
+              {
+                "file": ".github/workflows/ci.yml",
+                "lines": [
+                  76,
+                  80
+                ]
+              }
+            ]
+          },
+          "Data Engineering": {
+            "level": "Beginner",
+            "evidence": [
+              {
+                "file": "core/README.md",
+                "lines": [
+                  47,
+                  49
+                ]
+              }
+            ]
+          },
+          "Git / Collaboration": {
+            "level": "Beginner",
+            "evidence": [
+              {
+                "file": "README.md",
+                "lines": [
+                  315,
+                  315
+                ]
+              }
+            ]
+          },
+          "SQL / Databases": {
+            "level": "Intermediate",
+            "evidence": [
+              {
+                "file": "backend/src/main/resources/db/migration/V4__safety_net.sql",
+                "lines": [
+                  22,
+                  26
+                ]
+              },
+              {
+                "file": "backend/src/main/resources/db/migration/V4__safety_net.sql",
+                "lines": [
+                  51,
+                  52
+                ]
+              },
+              {
+                "file": "backend/src/main/resources/db/migration/V4__safety_net.sql",
+                "lines": [
+                  59,
+                  60
+                ]
+              }
+            ]
+          },
+          "Testing": {
+            "level": "Intermediate",
+            "evidence": [
+              {
+                "file": "backend/src/test/java/com/forge/backend/service/impl/WorkerFaultRecoveryTest.java",
+                "lines": [
+                  54,
+                  57
+                ]
+              },
+              {
+                "file": "frontend/src/AuthPanel.test.tsx",
+                "lines": [
+                  6,
+                  8
+                ]
+              },
+              {
+                "file": "frontend/src/Dashboard.test.tsx",
+                "lines": [
+                  13,
+                  16
+                ]
+              }
+            ]
+          }
+        },
+        "usage": {
+          "backend": "hosted:nvidia",
+          "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+          "latency_s": 523.7321216000018,
+          "tokens_in": 42441,
+          "tokens_out": 53811,
+          "llm_calls": 22,
+          "cache_hits": 0,
+          "retries": 0
+        }
+      },
+      "verifier_ablation": {
+        "metrics": {
+          "skill_detection": {
+            "true_positives": 6,
+            "false_positives": 1,
+            "false_negatives": 0,
+            "precision": 0.8571428571428571,
+            "recall": 1.0,
+            "f1": 0.923076923076923
+          },
+          "levels": {
+            "compared": 6,
+            "exact_accuracy": 0.5,
+            "within_one_accuracy": 1.0
+          },
+          "citations": {
+            "cited_spans": 17,
+            "matching_label_spans": 1,
+            "label_span_match_rate": 0.058823529411764705
+          }
+        },
+        "predictions": {
+          "APIs / Backend": {
+            "level": "Intermediate",
+            "evidence": [
+              {
+                "file": "security/src/test/scala/com/forge/security/SecurityHttpAppTest.scala",
+                "lines": [
+                  18,
+                  22
+                ]
+              },
+              {
+                "file": "backend/src/main/java/com/forge/backend/security/RateLimitFilter.java",
+                "lines": [
+                  23,
+                  27
+                ]
+              },
+              {
+                "file": "backend/src/main/java/com/forge/backend/service/impl/AuthServiceImpl.java",
+                "lines": [
+                  55,
+                  59
+                ]
+              }
+            ]
+          },
+          "Cloud / DevOps": {
+            "level": "Intermediate",
+            "evidence": [
+              {
+                "file": ".github/workflows/ci.yml",
+                "lines": [
+                  51,
+                  55
+                ]
+              },
+              {
+                "file": ".github/workflows/ci.yml",
+                "lines": [
+                  76,
+                  80
+                ]
+              },
+              {
+                "file": "README.md",
+                "lines": [
+                  282,
+                  283
+                ]
+              },
+              {
+                "file": "README.md",
+                "lines": [
+                  267,
+                  269
+                ]
+              }
+            ]
+          },
+          "Data Engineering": {
+            "level": "Beginner",
+            "evidence": [
+              {
+                "file": "core/README.md",
+                "lines": [
+                  47,
+                  49
+                ]
+              }
+            ]
+          },
+          "Deep Learning": {
+            "level": "Beginner",
+            "evidence": []
+          },
+          "Frontend": {
+            "level": "Beginner",
+            "evidence": [
+              {
+                "file": "README.md",
+                "lines": [
+                  1,
+                  1
+                ]
+              }
+            ]
+          },
+          "Git / Collaboration": {
+            "level": "Beginner",
+            "evidence": [
+              {
+                "file": "README.md",
+                "lines": [
+                  187,
+                  187
+                ]
+              },
+              {
+                "file": "README.md",
+                "lines": [
+                  315,
+                  315
+                ]
+              }
+            ]
+          },
+          "LLM Applications": {
+            "level": "Beginner",
+            "evidence": []
+          },
+          "Machine Learning": {
+            "level": "Beginner",
+            "evidence": []
+          },
+          "Python": {
+            "level": "Beginner",
+            "evidence": []
+          },
+          "SQL / Databases": {
+            "level": "Intermediate",
+            "evidence": [
+              {
+                "file": "backend/src/main/resources/db/migration/V4__safety_net.sql",
+                "lines": [
+                  22,
+                  26
+                ]
+              },
+              {
+                "file": "backend/src/main/resources/db/migration/V4__safety_net.sql",
+                "lines": [
+                  51,
+                  52
+                ]
+              },
+              {
+                "file": "backend/src/main/resources/db/migration/V4__safety_net.sql",
+                "lines": [
+                  59,
+                  60
+                ]
+              }
+            ]
+          },
+          "Testing": {
+            "level": "Intermediate",
+            "evidence": [
+              {
+                "file": "backend/src/test/java/com/forge/backend/service/impl/WorkerFaultRecoveryTest.java",
+                "lines": [
+                  54,
+                  57
+                ]
+              },
+              {
+                "file": "frontend/src/AuthPanel.test.tsx",
+                "lines": [
+                  6,
+                  8
+                ]
+              },
+              {
+                "file": "frontend/src/Dashboard.test.tsx",
+                "lines": [
+                  13,
+                  16
+                ]
+              }
+            ]
+          }
+        },
+        "usage": {
+          "backend": "hosted:nvidia",
+          "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+          "tokens_in": 31024,
+          "tokens_out": 40565,
+          "llm_calls": 0,
+          "cache_hits": 11,
+          "retries": 0
+        }
+      }
+    }
+  ],
+  "macro_averages": {
+    "hosted:verified": {
+      "repositories": 1,
+      "macro_precision": 0.8,
+      "macro_recall": 0.6666666666666666,
+      "macro_f1": 0.7272727272727272,
+      "macro_exact_level_accuracy": 0.5,
+      "macro_within_one_level_accuracy": 1.0,
+      "macro_label_span_match_rate": 0.1
+    },
+    "hosted:verifier_ablation": {
+      "repositories": 1,
+      "macro_precision": 0.8571428571428571,
+      "macro_recall": 1.0,
+      "macro_f1": 0.923076923076923,
+      "macro_exact_level_accuracy": 0.5,
+      "macro_within_one_level_accuracy": 1.0,
+      "macro_label_span_match_rate": 0.058823529411764705
+    }
+  }
+}

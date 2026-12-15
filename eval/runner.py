@@ -4,11 +4,14 @@ from collections.abc import Callable, Mapping, Sequence
 from datetime import UTC, datetime
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from time import perf_counter
 from typing import Literal
 
 import pymupdf
 import yaml
-from pydantic import BaseModel, ConfigDict, Field
+from ollama import ResponseError
+from openai import OpenAIError
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from eval.metrics import (
     CitationMetrics,
@@ -19,15 +22,23 @@ from eval.metrics import (
     score_skill_presence,
 )
 from skilltrace.backends import create_backend
-from skilltrace.backends.base import CallMetrics, LLMClient, ResponseT
+from skilltrace.backends.base import (
+    CallMetrics,
+    InvalidStructuredResponse,
+    LLMClient,
+    ResponseT,
+)
 from skilltrace.backends.cache import CachedLLMClient
 from skilltrace.config import AppConfig, SkillDefinition, load_config, load_taxonomy
 from skilltrace.ingest import ingest_repo
 from skilltrace.judge import judge_skill
-from skilltrace.pipeline import run_pipeline
+from skilltrace.merge import merge_skills
 from skilltrace.resume import parse_resume
 from skilltrace.retrieve import retrieve_candidates
-from skilltrace.schemas import EvidenceItem, Level, Profile
+from skilltrace.schemas import EvidenceItem, Level, Profile, RunMetrics
+from skilltrace.verify import verify_result
+
+_RUN_ERRORS = (OpenAIError, ResponseError, OSError, RuntimeError, ValueError)
 
 
 class RepoSpec(BaseModel):
@@ -64,7 +75,30 @@ class _MetricsClient:
         schema: type[ResponseT],
         temperature: float = 0.0,
     ) -> tuple[ResponseT, CallMetrics]:
-        result, metrics = self.client.generate(system, user, schema, temperature)
+        started = perf_counter()
+        try:
+            result, metrics = self.client.generate(system, user, schema, temperature)
+        except InvalidStructuredResponse as error:
+            self.calls.append(
+                CallMetrics(
+                    model=self.model,
+                    latency_s=perf_counter() - started,
+                    tokens_in=error.tokens_in,
+                    tokens_out=error.tokens_out,
+                    retries=error.retries,
+                )
+            )
+            raise
+        except ValidationError:
+            self.calls.append(
+                CallMetrics(
+                    model=self.model,
+                    latency_s=perf_counter() - started,
+                    tokens_in=0,
+                    tokens_out=0,
+                )
+            )
+            raise
         self.calls.append(metrics)
         return result, metrics
 
@@ -140,13 +174,60 @@ def _prediction_summary(
     }
 
 
+def _failure_summary(
+    labels: RepoLabel,
+    predictions: Mapping[str, tuple[Level | None, Sequence[EvidenceItem]]],
+) -> dict[str, object]:
+    """List closed-set skill misses, extra predictions, and level mismatches."""
+    expected = {
+        skill: label.level for skill, label in labels.skills.items() if label.level is not None
+    }
+    evidence_predictions = {
+        skill: level for skill, (level, evidence) in predictions.items() if evidence
+    }
+    return {
+        "false_positive_skills": sorted(set(evidence_predictions) - set(expected)),
+        "missed_ground_truth_skills": sorted(set(expected) - set(evidence_predictions)),
+        "level_mismatches": [
+            {
+                "skill": skill,
+                "expected": expected[skill],
+                "predicted": evidence_predictions[skill],
+            }
+            for skill in sorted(set(expected) & set(evidence_predictions))
+            if evidence_predictions[skill] is not None
+            and evidence_predictions[skill] != expected[skill]
+        ],
+    }
+
+
+def _failed_run(error: Exception) -> dict[str, str]:
+    """Keep backend failures explicit in the evaluation artifact."""
+    return {"status": "failed", "error_type": type(error).__name__, "error": str(error)}
+
+
+def _skill_error(skill: str, stage: str, error: Exception) -> dict[str, str]:
+    """Describe one failed skill without aborting other independent assessments."""
+    return {
+        "skill": skill,
+        "stage": stage,
+        "error_type": type(error).__name__,
+        "error": str(error),
+    }
+
+
 def _run_without_verifier(
     spec: RepoSpec,
     backend: Literal["local", "hosted"],
     config_path: Path,
     taxonomy: Mapping[str, SkillDefinition],
     cache_dir: Path,
-) -> tuple[dict[str, tuple[Level | None, Sequence[EvidenceItem]]], dict[str, object]]:
+    known_judge_failures: Mapping[str, dict[str, str]] | None = None,
+) -> tuple[
+    dict[str, tuple[Level | None, Sequence[EvidenceItem]]],
+    dict[str, object],
+    list[dict[str, str]],
+]:
     """Run the same retrieval and judge stages, deliberately omitting verification."""
     config = load_config(config_path)
     config = AppConfig.model_validate({**config.model_dump(), "backend": backend})
@@ -162,10 +243,19 @@ def _run_without_verifier(
     raw_client = CachedLLMClient(create_backend(config), cache_dir)
     metrics_client = _MetricsClient(raw_client)
     predictions: dict[str, tuple[Level | None, Sequence[EvidenceItem]]] = {}
+    errors: list[dict[str, str]] = []
     for skill in taxonomy.values():
         candidates = retrieve_candidates(chunks, skill, top_k=config.top_k)
-        if candidates:
+        if not candidates:
+            continue
+        if known_judge_failures and skill.name in known_judge_failures:
+            errors.append(known_judge_failures[skill.name])
+            continue
+        try:
             result = judge_skill(metrics_client, skill, candidates)
+        except _RUN_ERRORS as error:
+            errors.append(_skill_error(skill.name, "judge", error))
+        else:
             predictions[result.skill] = (result.level, result.evidence)
 
     calls = metrics_client.calls
@@ -178,7 +268,7 @@ def _run_without_verifier(
         "cache_hits": sum(call.cache_hit for call in calls),
         "retries": sum(call.retries for call in calls),
     }
-    return predictions, usage
+    return predictions, usage, errors
 
 
 def _resume_only_baseline(
@@ -217,20 +307,57 @@ def _run_verified(
     config_path: Path,
     taxonomy_path: Path,
     cache_dir: Path,
-) -> Profile:
-    """Run the production pipeline against the repository's pinned commit."""
-    profile = run_pipeline(
-        [spec.url],
-        resume_path,
-        config_path=config_path,
-        taxonomy_path=taxonomy_path,
-        repo_revisions={spec.url: spec.commit},
-        backend=backend,
-        cache_dir=cache_dir,
+) -> tuple[Profile, list[dict[str, str]]]:
+    """Run the production stages with per-skill failure isolation for evaluation."""
+    started = perf_counter()
+    config = load_config(config_path)
+    config = AppConfig.model_validate({**config.model_dump(), "backend": backend})
+    taxonomy = load_taxonomy(taxonomy_path)
+    claimed_skills = parse_resume(resume_path, taxonomy)
+    repo_metadata, chunks = ingest_repo(
+        spec.url,
+        chunk_lines=config.chunk_lines,
+        chunk_overlap=config.chunk_overlap,
+        revision=spec.commit,
     )
-    if len(profile.repos) != 1 or profile.repos[0].commit_sha.casefold() != spec.commit.casefold():
+    if repo_metadata.commit_sha.casefold() != spec.commit.casefold():
         raise ValueError(f"Pipeline result did not use the pinned commit for {spec.repo}")
-    return profile
+
+    raw_client = create_backend(config)
+    metrics_client = _MetricsClient(CachedLLMClient(raw_client, cache_dir))
+    verified_results = []
+    errors: list[dict[str, str]] = []
+    for skill in taxonomy.values():
+        candidates = retrieve_candidates(chunks, skill, top_k=config.top_k)
+        if not candidates:
+            continue
+        try:
+            judge_result = judge_skill(metrics_client, skill, candidates)
+        except _RUN_ERRORS as error:
+            errors.append(_skill_error(skill.name, "judge", error))
+            continue
+        try:
+            verified_results.append(verify_result(metrics_client, skill, judge_result, candidates))
+        except _RUN_ERRORS as error:
+            errors.append(_skill_error(skill.name, "verifier", error))
+
+    calls = metrics_client.calls
+    models = list(dict.fromkeys(call.model for call in calls))
+    profile = Profile(
+        repos=[repo_metadata],
+        skills=merge_skills(taxonomy, claimed_skills, verified_results),
+        metrics=RunMetrics(
+            backend=raw_client.backend,
+            model=", ".join(models) if models else raw_client.model,
+            latency_s=perf_counter() - started,
+            tokens_in=sum(call.tokens_in for call in calls),
+            tokens_out=sum(call.tokens_out for call in calls),
+            llm_calls=sum(1 + call.retries for call in calls if not call.cache_hit),
+            cache_hits=sum(call.cache_hit for call in calls),
+            retries=sum(call.retries for call in calls),
+        ),
+    )
+    return profile, errors
 
 
 def run_evaluation(
@@ -274,43 +401,66 @@ def run_evaluation(
             baseline = _resume_only_baseline(label, taxonomy, resume_dir)
             for backend in backends:
                 progress(f"{spec.repo}@{spec.commit[:8]} ({backend}): verified pipeline")
-                profile = _run_verified(
-                    spec,
-                    backend,
-                    neutral_resume,
-                    config_file,
-                    taxonomy_file,
-                    cache_path,
-                )
-                verified_predictions = _profile_predictions(profile)
+                try:
+                    profile = _run_verified(
+                        spec,
+                        backend,
+                        neutral_resume,
+                        config_file,
+                        taxonomy_file,
+                        cache_path,
+                    )
+                except _RUN_ERRORS as error:
+                    verified_run = _failed_run(error)
+                    prior_judge_failures: dict[str, dict[str, str]] = {}
+                else:
+                    verified_predictions = _profile_predictions(profile)
+                    prior_judge_failures = {
+                        error["skill"]: error
+                        for error in verified_errors
+                        if error["stage"] == "judge"
+                    }
+                    verified_run = {
+                        "status": "partial" if verified_errors else "completed",
+                        "metrics": evaluate_predictions(
+                            label.skills, verified_predictions
+                        ).model_dump(mode="json"),
+                        "predictions": _prediction_summary(verified_predictions),
+                        "failures": _failure_summary(label, verified_predictions),
+                        "skill_errors": verified_errors,
+                        "usage": profile.metrics.model_dump(mode="json"),
+                    }
                 progress(f"{spec.repo}@{spec.commit[:8]} ({backend}): verifier ablation")
-                raw_predictions, ablation_usage = _run_without_verifier(
-                    spec,
-                    backend,
-                    config_file,
-                    taxonomy,
-                    cache_path,
-                )
+                try:
+                    raw_predictions, ablation_usage, ablation_errors = _run_without_verifier(
+                        spec,
+                        backend,
+                        config_file,
+                        taxonomy,
+                        cache_path,
+                        known_judge_failures=prior_judge_failures,
+                    )
+                except _RUN_ERRORS as error:
+                    ablation_run = _failed_run(error)
+                else:
+                    ablation_run = {
+                        "status": "partial" if ablation_errors else "completed",
+                        "metrics": evaluate_predictions(label.skills, raw_predictions).model_dump(
+                            mode="json"
+                        ),
+                        "predictions": _prediction_summary(raw_predictions),
+                        "failures": _failure_summary(label, raw_predictions),
+                        "skill_errors": ablation_errors,
+                        "usage": ablation_usage,
+                    }
                 results.append(
                     {
                         "repo": spec.repo,
                         "commit": spec.commit,
                         "backend": backend,
                         "resume_only_baseline": baseline,
-                        "verified": {
-                            "metrics": evaluate_predictions(
-                                label.skills, verified_predictions
-                            ).model_dump(mode="json"),
-                            "predictions": _prediction_summary(verified_predictions),
-                            "usage": profile.metrics.model_dump(mode="json"),
-                        },
-                        "verifier_ablation": {
-                            "metrics": evaluate_predictions(
-                                label.skills, raw_predictions
-                            ).model_dump(mode="json"),
-                            "predictions": _prediction_summary(raw_predictions),
-                            "usage": ablation_usage,
-                        },
+                        "verified": verified_run,
+                        "verifier_ablation": ablation_run,
                     }
                 )
 
@@ -328,5 +478,14 @@ def run_evaluation(
                 "and are not an independent accuracy baseline."
             ),
         },
+        "status": (
+            "partial"
+            if any(
+                result[condition]["status"] != "completed"
+                for result in results
+                for condition in ("verified", "verifier_ablation")
+            )
+            else "complete"
+        ),
         "results": results,
     }

@@ -5,7 +5,12 @@ from pathlib import Path
 import yaml
 
 from eval.metrics import RepoLabel, SkillLabel, evaluate_predictions, score_skill_presence
-from eval.runner import _resume_only_baseline, load_evaluation_data
+from eval.runner import (
+    _failure_summary,
+    _resume_only_baseline,
+    load_evaluation_data,
+    run_evaluation,
+)
 from skilltrace.config import load_taxonomy
 from skilltrace.schemas import EvidenceItem
 
@@ -90,6 +95,14 @@ def test_metrics_score_presence_levels_and_label_span_overlap() -> None:
     assert metrics.citations.cited_spans == 3
     assert metrics.citations.matching_label_spans == 1
     assert metrics.citations.label_span_match_rate == 1 / 3
+    failures = _failure_summary(
+        RepoLabel(repo="example/repo", commit="a" * 40, skills=labels), predictions
+    )
+    assert failures["false_positive_skills"] == ["Frontend"]
+    assert failures["missed_ground_truth_skills"] == []
+    assert failures["level_mismatches"] == [
+        {"skill": "Machine Learning", "expected": "Advanced", "predicted": "Beginner"}
+    ]
 
 
 def test_claim_only_baseline_can_be_scored_without_evidence() -> None:
@@ -123,3 +136,31 @@ def test_synthetic_resume_baselines_reproduce_each_repository_label(tmp_path: Pa
         )
         assert metrics["precision"] == 1
         assert metrics["recall"] == 1
+
+
+def test_evaluation_records_backend_failures_without_losing_other_conditions(
+    tmp_path: Path,
+    monkeypatch,
+) -> None:
+    """A failed backend run remains explicit while the other condition is kept."""
+    import eval.runner as runner
+
+    def fail_verified_run(*args, **kwargs):
+        raise RuntimeError("model unavailable")
+
+    monkeypatch.setattr(runner, "_run_verified", fail_verified_run)
+    monkeypatch.setattr(runner, "_run_without_verifier", lambda *args, **kwargs: ({}, {}))
+    result = run_evaluation(
+        repos_path=PROJECT_ROOT / "eval" / "repos.yaml",
+        labels_dir=PROJECT_ROOT / "eval" / "labels",
+        config_path=PROJECT_ROOT / "config.yaml",
+        taxonomy_path=PROJECT_ROOT / "taxonomy.yaml",
+        cache_dir=tmp_path / "cache",
+        backends=("local",),
+        repo_filter={"Raghav0079/FORGE"},
+        progress=lambda _: None,
+    )
+
+    assert result["status"] == "partial"
+    assert result["results"][0]["verified"]["error"] == "model unavailable"
+    assert result["results"][0]["verifier_ablation"]["status"] == "completed"
