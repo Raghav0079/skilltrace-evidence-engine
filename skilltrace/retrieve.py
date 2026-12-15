@@ -9,6 +9,9 @@ from skilltrace.config import SkillDefinition
 from skilltrace.schemas import Chunk
 
 _TOKEN_PATTERN = re.compile(r"[a-z0-9_]+")
+_IMPORT_LINE = re.compile(
+    r"(?im)^\s*(?:(?:from|import|using|require)\b|#\s*include\b|.*\brequire\s*\()"
+)
 _IMPORT_WEIGHT = 3.0
 _FILE_WEIGHT = 2.0
 _KEYWORD_WEIGHT = 1.0
@@ -27,8 +30,11 @@ def _contains_term(text: str, term: str) -> bool:
 def _signal_score(chunk: Chunk, skill: SkillDefinition) -> float:
     """Score explicit imports, file names, and keyword signals."""
     text = chunk.text.casefold()
+    import_text = "\n".join(
+        line for line in chunk.text.splitlines() if _IMPORT_LINE.search(line)
+    ).casefold()
     file_name = chunk.file.casefold()
-    imports = sum(_contains_term(text, signal) for signal in skill.signals.imports)
+    imports = sum(_contains_term(import_text, signal) for signal in skill.signals.imports)
     files = sum(signal.casefold() in file_name for signal in skill.signals.files)
     keywords = sum(_contains_term(text, signal) for signal in skill.signals.keywords)
     return imports * _IMPORT_WEIGHT + files * _FILE_WEIGHT + keywords * _KEYWORD_WEIGHT

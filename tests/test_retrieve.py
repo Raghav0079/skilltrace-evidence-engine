@@ -91,3 +91,10 @@ def test_retrieval_empty_input_and_invalid_top_k(taxonomy) -> None:
 def test_retrieval_handles_chunks_without_tokens(taxonomy) -> None:
     """Empty source text does not break BM25 tokenization or scoring."""
     assert retrieve_candidates([_chunk("blank.py", "")], taxonomy["python"]) == []
+
+
+def test_import_signal_requires_an_import_statement(taxonomy) -> None:
+    """Mentioning a library without importing it is not an import signal."""
+    chunk = _chunk("src/other.py", "The application is built with FastAPI.")
+
+    assert retrieve_candidates([chunk], taxonomy["apis_backend"]) == []
