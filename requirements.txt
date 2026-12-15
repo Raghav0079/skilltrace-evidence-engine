@@ -6,6 +6,7 @@ pydantic>=2.10,<3
 pdfplumber>=0.11,<1
 PyMuPDF>=1.25,<2
 rank-bm25>=0.2.2,<1
+tenacity>=9,<10
 pytest>=8.3,<9
 ruff>=0.14,<0.15
 
