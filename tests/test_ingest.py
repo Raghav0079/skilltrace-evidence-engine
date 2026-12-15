@@ -133,6 +133,33 @@ def test_ingest_rejects_invalid_chunking_before_cloning() -> None:
         )
 
 
+def test_ingest_checks_out_requested_commit(tmp_path: Path) -> None:
+    """Pinned ingestion returns files and metadata from the requested commit."""
+    fixture_repo, initial_commit = _create_fixture_repo(tmp_path)
+    source_path = fixture_repo / "src" / "main.py"
+    source_path.write_text(
+        source_path.read_text(encoding="utf-8") + "later change\n", encoding="utf-8"
+    )
+    subprocess.run(
+        ["git", "-C", str(fixture_repo), "add", "."],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    subprocess.run(
+        ["git", "-C", str(fixture_repo), "commit", "-m", "later change"],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+
+    metadata, chunks = ingest_repo(fixture_repo.as_uri(), revision=initial_commit)
+
+    assert metadata.commit_sha == initial_commit
+    assert metadata.commit_count == 1
+    assert all("later change" not in chunk.text for chunk in chunks)
+
+
 def test_ingest_rejects_credentials_embedded_in_repository_urls() -> None:
     """Public repository URLs must not embed user credentials or tokens."""
     with pytest.raises(ValueError, match="credentials"):

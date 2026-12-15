@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 import subprocess
 import tempfile
 from collections import Counter
@@ -259,6 +260,7 @@ def ingest_repo(
     *,
     chunk_lines: int = 60,
     chunk_overlap: int = 10,
+    revision: str | None = None,
 ) -> tuple[RepoMeta, list[Chunk]]:
     """Clone a public GitHub repository and return its metadata and code chunks.
 
@@ -266,6 +268,8 @@ def ingest_repo(
     reflect the available history and may be lower than lifetime totals.
     """
     _validate_chunking(chunk_lines, chunk_overlap)
+    if revision is not None and not re.fullmatch(r"[0-9a-fA-F]{40}", revision):
+        raise ValueError("revision must be a full 40-character commit SHA")
     repo = _repository_id(repo_url)
     with tempfile.TemporaryDirectory(prefix="skilltrace-") as temporary_directory:
         checkout = Path(temporary_directory) / "repository"
@@ -293,6 +297,9 @@ def ingest_repo(
             detail = error.stderr.strip() or "no additional details"
             message = f"git clone failed with exit code {error.returncode}: {detail}"
             raise RuntimeError(message) from error
+
+        if revision is not None:
+            _checkout_revision(checkout, revision)
 
         chunks: list[Chunk] = []
         language_counts: Counter[str] = Counter()
@@ -350,6 +357,42 @@ def ingest_repo(
             commit_sha=_git_output(checkout, "rev-parse", "HEAD"),
         )
         return meta, chunks
+
+
+def _checkout_revision(checkout: Path, revision: str) -> None:
+    """Check out the requested commit, fetching it if it is outside the clone depth."""
+    try:
+        subprocess.run(
+            ["git", "-C", str(checkout), "checkout", "--detach", revision],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+    except subprocess.CalledProcessError:
+        try:
+            subprocess.run(
+                ["git", "-C", str(checkout), "fetch", "--depth", "1", "origin", revision],
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+            subprocess.run(
+                ["git", "-C", str(checkout), "checkout", "--detach", revision],
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+        except subprocess.CalledProcessError as error:
+            detail = error.stderr.strip() or "no additional details"
+            raise RuntimeError(
+                f"Unable to check out repository commit {revision}: {detail}"
+            ) from error
+
+    actual_revision = _git_output(checkout, "rev-parse", "HEAD")
+    if actual_revision.casefold() != revision.casefold():
+        raise RuntimeError(
+            f"Requested repository commit {revision}, but checked out {actual_revision}"
+        )
 
 
 def _is_test_path(relative_path: Path) -> bool:

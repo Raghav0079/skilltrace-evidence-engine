@@ -1,6 +1,6 @@
 """Coordinate the end-to-end skill evidence pipeline."""
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 from time import perf_counter
 from typing import Literal
@@ -68,6 +68,7 @@ def run_pipeline(
     *,
     config_path: str | Path = "config.yaml",
     taxonomy_path: str | Path = "taxonomy.yaml",
+    repo_revisions: Mapping[str, str] | None = None,
     backend: Literal["local", "hosted"] | None = None,
     cache_dir: str | Path = ".cache/llm",
     client: LLMClient | None = None,
@@ -91,6 +92,7 @@ def run_pipeline(
             repo_url,
             chunk_lines=config.chunk_lines,
             chunk_overlap=config.chunk_overlap,
+            revision=(repo_revisions or {}).get(str(repo_url)),
         )
         repo_metadata.append(repo_meta)
         chunks.extend(repo_chunks)
