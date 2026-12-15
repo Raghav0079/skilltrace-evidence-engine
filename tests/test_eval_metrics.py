@@ -5,6 +5,8 @@ from pathlib import Path
 import yaml
 
 from eval.metrics import RepoLabel, SkillLabel, evaluate_predictions, score_skill_presence
+from eval.runner import _resume_only_baseline, load_evaluation_data
+from skilltrace.config import load_taxonomy
 from skilltrace.schemas import EvidenceItem
 
 PROJECT_ROOT = Path(__file__).parents[1]
@@ -102,3 +104,22 @@ def test_claim_only_baseline_can_be_scored_without_evidence() -> None:
     assert metrics.precision == 1
     assert metrics.recall == 0.5
     assert metrics.false_negatives == 1
+
+
+def test_synthetic_resume_baselines_reproduce_each_repository_label(tmp_path: Path) -> None:
+    """The explicitly illustrative baseline contains only label-positive skills."""
+    taxonomy = load_taxonomy(PROJECT_ROOT / "taxonomy.yaml")
+    dataset = load_evaluation_data(
+        PROJECT_ROOT / "eval" / "repos.yaml",
+        PROJECT_ROOT / "eval" / "labels",
+        {skill.name for skill in taxonomy.values()},
+    )
+
+    for _, label in dataset:
+        result = _resume_only_baseline(label, taxonomy, tmp_path)
+        metrics = result["metrics"]["skill_detection"]
+        assert result["claimed_skills"] == sorted(
+            skill for skill, skill_label in label.skills.items() if skill_label.level is not None
+        )
+        assert metrics["precision"] == 1
+        assert metrics["recall"] == 1

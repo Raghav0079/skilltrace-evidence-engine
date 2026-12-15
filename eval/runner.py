@@ -25,8 +25,8 @@ from skilltrace.config import AppConfig, SkillDefinition, load_config, load_taxo
 from skilltrace.ingest import ingest_repo
 from skilltrace.judge import judge_skill
 from skilltrace.pipeline import run_pipeline
-from skilltrace.retrieve import retrieve_candidates
 from skilltrace.resume import parse_resume
+from skilltrace.retrieve import retrieve_candidates
 from skilltrace.schemas import EvidenceItem, Level, Profile
 
 
