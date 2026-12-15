@@ -5,8 +5,10 @@ from pathlib import Path
 from time import perf_counter
 from typing import Literal
 
+from pydantic import ValidationError
+
 from skilltrace.backends import create_backend
-from skilltrace.backends.base import CallMetrics, LLMClient, ResponseT
+from skilltrace.backends.base import CallMetrics, InvalidStructuredResponse, LLMClient, ResponseT
 from skilltrace.backends.cache import CachedLLMClient
 from skilltrace.config import AppConfig, load_config, load_taxonomy
 from skilltrace.ingest import ingest_repo
@@ -35,7 +37,27 @@ class _MetricsClient:
         temperature: float = 0.0,
     ) -> tuple[ResponseT, CallMetrics]:
         """Forward generation and retain successful call metrics."""
-        result, metrics = self.client.generate(system, user, schema, temperature)
+        started = perf_counter()
+        try:
+            result, metrics = self.client.generate(system, user, schema, temperature)
+        except InvalidStructuredResponse as error:
+            self.calls.append(
+                CallMetrics(
+                    model=self.model,
+                    latency_s=perf_counter() - started,
+                    tokens_in=error.tokens_in,
+                    tokens_out=error.tokens_out,
+                    retries=error.retries,
+                )
+            )
+            raise
+        except ValidationError:
+            self.calls.append(
+                CallMetrics(
+                    model=self.model, latency_s=perf_counter() - started, tokens_in=0, tokens_out=0
+                )
+            )
+            raise
         self.calls.append(metrics)
         return result, metrics
 
@@ -83,9 +105,7 @@ def run_pipeline(
         if not candidates:
             continue
         judge_result = judge_skill(metrics_client, skill, candidates)
-        verified_results.append(
-            verify_result(metrics_client, skill, judge_result, candidates)
-        )
+        verified_results.append(verify_result(metrics_client, skill, judge_result, candidates))
 
     skills = merge_skills(taxonomy, claimed_skills, verified_results)
     calls = metrics_client.calls
@@ -100,7 +120,7 @@ def run_pipeline(
             "latency_s": perf_counter() - started,
             "tokens_in": sum(call.tokens_in for call in calls),
             "tokens_out": sum(call.tokens_out for call in calls),
-            "llm_calls": sum(not call.cache_hit for call in calls),
+            "llm_calls": sum(1 + call.retries for call in calls if not call.cache_hit),
             "cache_hits": sum(call.cache_hit for call in calls),
             "retries": sum(call.retries for call in calls),
         },

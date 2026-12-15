@@ -27,7 +27,7 @@ def _create_repo(path: Path) -> Path:
     path.mkdir()
     (path / "src").mkdir()
     (path / "src" / "main.py").write_text("\n".join(SOURCE_LINES), encoding="utf-8")
-    (path / "README.md").write_text("# API fixture\n", encoding="utf-8")
+    (path / "README.md").write_text("# Sample repository\n", encoding="utf-8")
     subprocess.run(["git", "init", str(path)], check=True, capture_output=True, text=True)
     subprocess.run(
         ["git", "-C", str(path), "config", "user.name", "Fixture Author"],
@@ -68,7 +68,7 @@ def _create_resume(path: Path) -> Path:
 def _evidence(skill: str) -> dict[str, object]:
     """Return a structured evidence item referencing the fixture source."""
     return {
-        "chunk_id": "repo/src/main.py:1-7",
+        "chunk_id": "repo:src/main.py:1-7",
         "repo": "repo",
         "file": "src/main.py",
         "start_line": 1,
@@ -124,10 +124,22 @@ def test_pipeline_runs_offline_and_merges_all_three_statuses(tmp_path: Path) -> 
     assert profile.metrics.tokens_out == 16
     assert backend.calls == 4
 
+    cached_backend = FakeBackend([])
+    cached_profile = run_pipeline(
+        [repo.as_uri()],
+        resume,
+        config_path=PROJECT_ROOT / "config.yaml",
+        taxonomy_path=PROJECT_ROOT / "taxonomy.yaml",
+        cache_dir=tmp_path / "cache",
+        client=cached_backend,
+    )
 
-def test_cli_writes_profile_json_and_markdown_report(
-    tmp_path: Path, monkeypatch
-) -> None:
+    assert cached_profile.metrics.llm_calls == 0
+    assert cached_profile.metrics.cache_hits == 4
+    assert cached_backend.calls == 0
+
+
+def test_cli_writes_profile_json_and_markdown_report(tmp_path: Path, monkeypatch) -> None:
     """The CLI writes both documented artifacts to its output directory."""
     profile = Profile(
         repos=[],
@@ -158,5 +170,6 @@ def test_cli_writes_profile_json_and_markdown_report(
     )
 
     assert exit_code == 0
-    assert (output_dir / "profile.json").is_file()
+    profile_json = (output_dir / "profile.json").read_text(encoding="utf-8")
+    assert Profile.model_validate_json(profile_json) == profile
     assert (output_dir / "report.md").read_text(encoding="utf-8").startswith("# Skill Profile")

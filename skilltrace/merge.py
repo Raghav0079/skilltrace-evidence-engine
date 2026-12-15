@@ -77,9 +77,7 @@ def render_markdown_report(profile: Profile) -> str:
     for entry in skills:
         level = entry.level or "—"
         status = (
-            "Claimed - not verified"
-            if entry.status == "claimed_not_verified"
-            else entry.status
+            "Claimed - not verified" if entry.status == "claimed_not_verified" else entry.status
         )
         lines.append(f"| {entry.skill} | {level} | {status} |")
 
@@ -88,10 +86,7 @@ def render_markdown_report(profile: Profile) -> str:
             continue
         lines.extend(["", f"## {entry.skill}"])
         for evidence in entry.evidence:
-            location = (
-                f"{evidence.repo}/{evidence.file}:"
-                f"{evidence.start_line}-{evidence.end_line}"
-            )
+            location = f"{evidence.repo}/{evidence.file}:{evidence.start_line}-{evidence.end_line}"
             fence = _code_fence(evidence.quote)
             lines.extend(
                 [
