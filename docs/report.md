@@ -57,8 +57,8 @@ JSON artifact.
 - **FORGE:** verification missed the labelled APIs / Backend and Frontend skills, and
   reported Data Engineering as an extra skill. It lowered recall relative to the ablation.
 - **Secure EHR validator:** both conditions added Testing and missed Cloud / DevOps and
-  Frontend. Verification also dropped Python; the ablation had one fewer proficiency-level
-  mismatch.
+  Frontend. Both assigned Python a lower level than the hand label; the ablation had one
+  fewer proficiency-level mismatch.
 - **ANN regression / classification:** both conditions detected all positive labels but
   added Data Engineering. Deep Learning and Python levels differed from the labels.
 - **Ayush portfolio:** verification removed extra Deep Learning and Machine Learning
