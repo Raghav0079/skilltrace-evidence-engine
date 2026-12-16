@@ -1,0 +1,2012 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-16T10:26:36.387628+00:00",
+  "protocol": {
+    "repository_snapshot": "Pinned to eval/repos.yaml commit SHAs.",
+    "skill_detection": "Counts only predictions with at least one evidence citation.",
+    "citation_metric": "Label-span overlap proxy; non-overlap is not conclusive proof of hallucination.",
+    "resume_only_baseline": "Illustrative only: synthetic resume claims are derived from ground-truth labels and are not an independent accuracy baseline."
+  },
+  "status": "complete",
+  "results": [
+    {
+      "repo": "Raghav0079/FORGE",
+      "commit": "6a93908fc8313b37b6868f14707b31ea347ba997",
+      "backend": "hosted",
+      "resume_only_baseline": {
+        "source": "synthetic resume generated from ground-truth labels; illustrative only",
+        "claimed_skills": [
+          "APIs / Backend",
+          "Cloud / DevOps",
+          "Frontend",
+          "Git / Collaboration",
+          "SQL / Databases",
+          "Testing"
+        ],
+        "metrics": {
+          "skill_detection": {
+            "true_positives": 6,
+            "false_positives": 0,
+            "false_negatives": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "levels": {
+            "compared": 0,
+            "exact_accuracy": null,
+            "within_one_accuracy": null
+          },
+          "citations": {
+            "cited_spans": 0,
+            "matching_label_spans": 0,
+            "label_span_match_rate": null
+          }
+        }
+      },
+      "verified": {
+        "status": "completed",
+        "metrics": {
+          "skill_detection": {
+            "true_positives": 4,
+            "false_positives": 1,
+            "false_negatives": 2,
+            "precision": 0.8,
+            "recall": 0.6666666666666666,
+            "f1": 0.7272727272727272
+          },
+          "levels": {
+            "compared": 4,
+            "exact_accuracy": 0.5,
+            "within_one_accuracy": 1.0
+          },
+          "citations": {
+            "cited_spans": 10,
+            "matching_label_spans": 1,
+            "label_span_match_rate": 0.1
+          }
+        },
+        "predictions": {
+          "Cloud / DevOps": {
+            "level": "Intermediate",
+            "evidence": [
+              {
+                "file": ".github/workflows/ci.yml",
+                "lines": [
+                  51,
+                  55
+                ]
+              },
+              {
+                "file": ".github/workflows/ci.yml",
+                "lines": [
+                  76,
+                  80
+                ]
+              }
+            ]
+          },
+          "Data Engineering": {
+            "level": "Beginner",
+            "evidence": [
+              {
+                "file": "core/README.md",
+                "lines": [
+                  47,
+                  49
+                ]
+              }
+            ]
+          },
+          "Git / Collaboration": {
+            "level": "Beginner",
+            "evidence": [
+              {
+                "file": "README.md",
+                "lines": [
+                  315,
+                  315
+                ]
+              }
+            ]
+          },
+          "SQL / Databases": {
+            "level": "Intermediate",
+            "evidence": [
+              {
+                "file": "backend/src/main/resources/db/migration/V4__safety_net.sql",
+                "lines": [
+                  22,
+                  26
+                ]
+              },
+              {
+                "file": "backend/src/main/resources/db/migration/V4__safety_net.sql",
+                "lines": [
+                  51,
+                  52
+                ]
+              },
+              {
+                "file": "backend/src/main/resources/db/migration/V4__safety_net.sql",
+                "lines": [
+                  59,
+                  60
+                ]
+              }
+            ]
+          },
+          "Testing": {
+            "level": "Intermediate",
+            "evidence": [
+              {
+                "file": "backend/src/test/java/com/forge/backend/service/impl/WorkerFaultRecoveryTest.java",
+                "lines": [
+                  54,
+                  57
+                ]
+              },
+              {
+                "file": "frontend/src/AuthPanel.test.tsx",
+                "lines": [
+                  6,
+                  8
+                ]
+              },
+              {
+                "file": "frontend/src/Dashboard.test.tsx",
+                "lines": [
+                  13,
+                  16
+                ]
+              }
+            ]
+          }
+        },
+        "failures": {
+          "false_positive_skills": [
+            "Data Engineering"
+          ],
+          "missed_ground_truth_skills": [
+            "APIs / Backend",
+            "Frontend"
+          ],
+          "level_mismatches": [
+            {
+              "skill": "Git / Collaboration",
+              "expected": "Intermediate",
+              "predicted": "Beginner"
+            },
+            {
+              "skill": "Testing",
+              "expected": "Advanced",
+              "predicted": "Intermediate"
+            }
+          ]
+        },
+        "skill_errors": [],
+        "usage": {
+          "backend": "hosted:nvidia",
+          "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+          "latency_s": 31.921955299998444,
+          "tokens_in": 39323,
+          "tokens_out": 49153,
+          "llm_calls": 0,
+          "cache_hits": 21,
+          "retries": 0
+        }
+      },
+      "verifier_ablation": {
+        "status": "completed",
+        "metrics": {
+          "skill_detection": {
+            "true_positives": 6,
+            "false_positives": 1,
+            "false_negatives": 0,
+            "precision": 0.8571428571428571,
+            "recall": 1.0,
+            "f1": 0.923076923076923
+          },
+          "levels": {
+            "compared": 6,
+            "exact_accuracy": 0.5,
+            "within_one_accuracy": 1.0
+          },
+          "citations": {
+            "cited_spans": 17,
+            "matching_label_spans": 1,
+            "label_span_match_rate": 0.058823529411764705
+          }
+        },
+        "predictions": {
+          "APIs / Backend": {
+            "level": "Intermediate",
+            "evidence": [
+              {
+                "file": "security/src/test/scala/com/forge/security/SecurityHttpAppTest.scala",
+                "lines": [
+                  18,
+                  22
+                ]
+              },
+              {
+                "file": "backend/src/main/java/com/forge/backend/security/RateLimitFilter.java",
+                "lines": [
+                  23,
+                  27
+                ]
+              },
+              {
+                "file": "backend/src/main/java/com/forge/backend/service/impl/AuthServiceImpl.java",
+                "lines": [
+                  55,
+                  59
+                ]
+              }
+            ]
+          },
+          "Cloud / DevOps": {
+            "level": "Intermediate",
+            "evidence": [
+              {
+                "file": ".github/workflows/ci.yml",
+                "lines": [
+                  51,
+                  55
+                ]
+              },
+              {
+                "file": ".github/workflows/ci.yml",
+                "lines": [
+                  76,
+                  80
+                ]
+              },
+              {
+                "file": "README.md",
+                "lines": [
+                  282,
+                  283
+                ]
+              },
+              {
+                "file": "README.md",
+                "lines": [
+                  267,
+                  269
+                ]
+              }
+            ]
+          },
+          "Data Engineering": {
+            "level": "Beginner",
+            "evidence": [
+              {
+                "file": "core/README.md",
+                "lines": [
+                  47,
+                  49
+                ]
+              }
+            ]
+          },
+          "Deep Learning": {
+            "level": "Beginner",
+            "evidence": []
+          },
+          "Frontend": {
+            "level": "Beginner",
+            "evidence": [
+              {
+                "file": "README.md",
+                "lines": [
+                  1,
+                  1
+                ]
+              }
+            ]
+          },
+          "Git / Collaboration": {
+            "level": "Beginner",
+            "evidence": [
+              {
+                "file": "README.md",
+                "lines": [
+                  187,
+                  187
+                ]
+              },
+              {
+                "file": "README.md",
+                "lines": [
+                  315,
+                  315
+                ]
+              }
+            ]
+          },
+          "LLM Applications": {
+            "level": "Beginner",
+            "evidence": []
+          },
+          "Machine Learning": {
+            "level": "Beginner",
+            "evidence": []
+          },
+          "Python": {
+            "level": "Beginner",
+            "evidence": []
+          },
+          "SQL / Databases": {
+            "level": "Intermediate",
+            "evidence": [
+              {
+                "file": "backend/src/main/resources/db/migration/V4__safety_net.sql",
+                "lines": [
+                  22,
+                  26
+                ]
+              },
+              {
+                "file": "backend/src/main/resources/db/migration/V4__safety_net.sql",
+                "lines": [
+                  51,
+                  52
+                ]
+              },
+              {
+                "file": "backend/src/main/resources/db/migration/V4__safety_net.sql",
+                "lines": [
+                  59,
+                  60
+                ]
+              }
+            ]
+          },
+          "Testing": {
+            "level": "Intermediate",
+            "evidence": [
+              {
+                "file": "backend/src/test/java/com/forge/backend/service/impl/WorkerFaultRecoveryTest.java",
+                "lines": [
+                  54,
+                  57
+                ]
+              },
+              {
+                "file": "frontend/src/AuthPanel.test.tsx",
+                "lines": [
+                  6,
+                  8
+                ]
+              },
+              {
+                "file": "frontend/src/Dashboard.test.tsx",
+                "lines": [
+                  13,
+                  16
+                ]
+              }
+            ]
+          }
+        },
+        "failures": {
+          "false_positive_skills": [
+            "Data Engineering"
+          ],
+          "missed_ground_truth_skills": [],
+          "level_mismatches": [
+            {
+              "skill": "Frontend",
+              "expected": "Intermediate",
+              "predicted": "Beginner"
+            },
+            {
+              "skill": "Git / Collaboration",
+              "expected": "Intermediate",
+              "predicted": "Beginner"
+            },
+            {
+              "skill": "Testing",
+              "expected": "Advanced",
+              "predicted": "Intermediate"
+            }
+          ]
+        },
+        "skill_errors": [],
+        "usage": {
+          "backend": "hosted:nvidia",
+          "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+          "tokens_in": 31024,
+          "tokens_out": 40565,
+          "llm_calls": 0,
+          "cache_hits": 11,
+          "retries": 0
+        }
+      }
+    },
+    {
+      "repo": "Raghav0079/Secure-EHR-Insight-Clinical-Validator",
+      "commit": "2e1f6edeab65f84e5ffdf1985215291c08ac74fe",
+      "backend": "hosted",
+      "resume_only_baseline": {
+        "source": "synthetic resume generated from ground-truth labels; illustrative only",
+        "claimed_skills": [
+          "APIs / Backend",
+          "Cloud / DevOps",
+          "Data Engineering",
+          "Deep Learning",
+          "Frontend",
+          "LLM Applications",
+          "Machine Learning",
+          "Python",
+          "SQL / Databases"
+        ],
+        "metrics": {
+          "skill_detection": {
+            "true_positives": 9,
+            "false_positives": 0,
+            "false_negatives": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "levels": {
+            "compared": 0,
+            "exact_accuracy": null,
+            "within_one_accuracy": null
+          },
+          "citations": {
+            "cited_spans": 0,
+            "matching_label_spans": 0,
+            "label_span_match_rate": null
+          }
+        }
+      },
+      "verified": {
+        "status": "completed",
+        "metrics": {
+          "skill_detection": {
+            "true_positives": 7,
+            "false_positives": 1,
+            "false_negatives": 2,
+            "precision": 0.875,
+            "recall": 0.7777777777777778,
+            "f1": 0.823529411764706
+          },
+          "levels": {
+            "compared": 7,
+            "exact_accuracy": 0.7142857142857143,
+            "within_one_accuracy": 1.0
+          },
+          "citations": {
+            "cited_spans": 20,
+            "matching_label_spans": 7,
+            "label_span_match_rate": 0.35
+          }
+        },
+        "predictions": {
+          "APIs / Backend": {
+            "level": "Intermediate",
+            "evidence": [
+              {
+                "file": "src/api/main.py",
+                "lines": [
+                  1,
+                  60
+                ]
+              },
+              {
+                "file": "src/api/main.py",
+                "lines": [
+                  51,
+                  110
+                ]
+              },
+              {
+                "file": "src/api/main.py",
+                "lines": [
+                  101,
+                  160
+                ]
+              },
+              {
+                "file": "src/api/main.py",
+                "lines": [
+                  51,
+                  110
+                ]
+              },
+              {
+                "file": "src/api/main.py",
+                "lines": [
+                  151,
+                  176
+                ]
+              }
+            ]
+          },
+          "Data Engineering": {
+            "level": "Beginner",
+            "evidence": [
+              {
+                "file": "scripts/01_ingest_baseline_data.py",
+                "lines": [
+                  1,
+                  5
+                ]
+              },
+              {
+                "file": "scripts/01_ingest_baseline_data.py",
+                "lines": [
+                  33,
+                  37
+                ]
+              },
+              {
+                "file": "scripts/02_verify_ingestion.py",
+                "lines": [
+                  1,
+                  4
+                ]
+              }
+            ]
+          },
+          "Deep Learning": {
+            "level": "Beginner",
+            "evidence": [
+              {
+                "file": "scripts/04_generate_embeddings.py",
+                "lines": [
+                  12,
+                  14
+                ]
+              },
+              {
+                "file": "scripts/04_generate_embeddings.py",
+                "lines": [
+                  59,
+                  61
+                ]
+              }
+            ]
+          },
+          "LLM Applications": {
+            "level": "Advanced",
+            "evidence": [
+              {
+                "file": "scripts/06_test_guardrails.py",
+                "lines": [
+                  17,
+                  21
+                ]
+              }
+            ]
+          },
+          "Machine Learning": {
+            "level": "Beginner",
+            "evidence": [
+              {
+                "file": "readme.md",
+                "lines": [
+                  56,
+                  56
+                ]
+              },
+              {
+                "file": "readme.md",
+                "lines": [
+                  59,
+                  59
+                ]
+              },
+              {
+                "file": "readme.md",
+                "lines": [
+                  7,
+                  7
+                ]
+              }
+            ]
+          },
+          "Python": {
+            "level": "Beginner",
+            "evidence": [
+              {
+                "file": "src/api/main.py",
+                "lines": [
+                  6,
+                  8
+                ]
+              }
+            ]
+          },
+          "SQL / Databases": {
+            "level": "Intermediate",
+            "evidence": [
+              {
+                "file": "src/database/schema.sql",
+                "lines": [
+                  1,
+                  3
+                ]
+              },
+              {
+                "file": "scripts/03_apply_vector_schema.py",
+                "lines": [
+                  14,
+                  18
+                ]
+              },
+              {
+                "file": "scripts/04_generate_embeddings.py",
+                "lines": [
+                  25,
+                  26
+                ]
+              }
+            ]
+          },
+          "Testing": {
+            "level": "Beginner",
+            "evidence": [
+              {
+                "file": "scripts/05_test_vector_search.py",
+                "lines": [
+                  6,
+                  9
+                ]
+              },
+              {
+                "file": "scripts/06_test_guardrails.py",
+                "lines": [
+                  6,
+                  9
+                ]
+              }
+            ]
+          }
+        },
+        "failures": {
+          "false_positive_skills": [
+            "Testing"
+          ],
+          "missed_ground_truth_skills": [
+            "Cloud / DevOps",
+            "Frontend"
+          ],
+          "level_mismatches": [
+            {
+              "skill": "Data Engineering",
+              "expected": "Intermediate",
+              "predicted": "Beginner"
+            },
+            {
+              "skill": "Python",
+              "expected": "Intermediate",
+              "predicted": "Beginner"
+            }
+          ]
+        },
+        "skill_errors": [],
+        "usage": {
+          "backend": "hosted:nvidia",
+          "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+          "latency_s": 234.86922579999919,
+          "tokens_in": 43964,
+          "tokens_out": 60373,
+          "llm_calls": 0,
+          "cache_hits": 30,
+          "retries": 0
+        }
+      },
+      "verifier_ablation": {
+        "status": "completed",
+        "metrics": {
+          "skill_detection": {
+            "true_positives": 7,
+            "false_positives": 1,
+            "false_negatives": 2,
+            "precision": 0.875,
+            "recall": 0.7777777777777778,
+            "f1": 0.823529411764706
+          },
+          "levels": {
+            "compared": 7,
+            "exact_accuracy": 0.8571428571428571,
+            "within_one_accuracy": 1.0
+          },
+          "citations": {
+            "cited_spans": 24,
+            "matching_label_spans": 7,
+            "label_span_match_rate": 0.2916666666666667
+          }
+        },
+        "predictions": {
+          "APIs / Backend": {
+            "level": "Intermediate",
+            "evidence": [
+              {
+                "file": "src/api/main.py",
+                "lines": [
+                  1,
+                  60
+                ]
+              },
+              {
+                "file": "src/api/main.py",
+                "lines": [
+                  51,
+                  110
+                ]
+              },
+              {
+                "file": "src/api/main.py",
+                "lines": [
+                  101,
+                  160
+                ]
+              },
+              {
+                "file": "src/api/main.py",
+                "lines": [
+                  51,
+                  110
+                ]
+              },
+              {
+                "file": "src/api/main.py",
+                "lines": [
+                  151,
+                  176
+                ]
+              }
+            ]
+          },
+          "Data Engineering": {
+            "level": "Beginner",
+            "evidence": [
+              {
+                "file": "scripts/01_ingest_baseline_data.py",
+                "lines": [
+                  1,
+                  5
+                ]
+              },
+              {
+                "file": "scripts/01_ingest_baseline_data.py",
+                "lines": [
+                  33,
+                  37
+                ]
+              },
+              {
+                "file": "scripts/02_verify_ingestion.py",
+                "lines": [
+                  1,
+                  4
+                ]
+              }
+            ]
+          },
+          "Deep Learning": {
+            "level": "Beginner",
+            "evidence": [
+              {
+                "file": "scripts/04_generate_embeddings.py",
+                "lines": [
+                  12,
+                  14
+                ]
+              },
+              {
+                "file": "scripts/04_generate_embeddings.py",
+                "lines": [
+                  59,
+                  61
+                ]
+              }
+            ]
+          },
+          "Frontend": {
+            "level": "Beginner",
+            "evidence": []
+          },
+          "Git / Collaboration": {
+            "level": "Beginner",
+            "evidence": []
+          },
+          "LLM Applications": {
+            "level": "Advanced",
+            "evidence": [
+              {
+                "file": "src/api/main.py",
+                "lines": [
+                  82,
+                  85
+                ]
+              },
+              {
+                "file": "src/api/main.py",
+                "lines": [
+                  102,
+                  104
+                ]
+              },
+              {
+                "file": "scripts/06_test_guardrails.py",
+                "lines": [
+                  17,
+                  21
+                ]
+              },
+              {
+                "file": "src/ui/app.py",
+                "lines": [
+                  9,
+                  13
+                ]
+              }
+            ]
+          },
+          "Machine Learning": {
+            "level": "Beginner",
+            "evidence": [
+              {
+                "file": "readme.md",
+                "lines": [
+                  56,
+                  56
+                ]
+              },
+              {
+                "file": "readme.md",
+                "lines": [
+                  59,
+                  59
+                ]
+              },
+              {
+                "file": "readme.md",
+                "lines": [
+                  7,
+                  7
+                ]
+              }
+            ]
+          },
+          "Python": {
+            "level": "Intermediate",
+            "evidence": [
+              {
+                "file": "src/api/main.py",
+                "lines": [
+                  6,
+                  8
+                ]
+              },
+              {
+                "file": "scripts/01_ingest_baseline_data.py",
+                "lines": [
+                  23,
+                  24
+                ]
+              }
+            ]
+          },
+          "SQL / Databases": {
+            "level": "Intermediate",
+            "evidence": [
+              {
+                "file": "src/database/schema.sql",
+                "lines": [
+                  1,
+                  3
+                ]
+              },
+              {
+                "file": "scripts/03_apply_vector_schema.py",
+                "lines": [
+                  14,
+                  18
+                ]
+              },
+              {
+                "file": "scripts/04_generate_embeddings.py",
+                "lines": [
+                  25,
+                  26
+                ]
+              }
+            ]
+          },
+          "Testing": {
+            "level": "Beginner",
+            "evidence": [
+              {
+                "file": "scripts/05_test_vector_search.py",
+                "lines": [
+                  6,
+                  9
+                ]
+              },
+              {
+                "file": "scripts/06_test_guardrails.py",
+                "lines": [
+                  6,
+                  9
+                ]
+              }
+            ]
+          }
+        },
+        "failures": {
+          "false_positive_skills": [
+            "Testing"
+          ],
+          "missed_ground_truth_skills": [
+            "Cloud / DevOps",
+            "Frontend"
+          ],
+          "level_mismatches": [
+            {
+              "skill": "Data Engineering",
+              "expected": "Intermediate",
+              "predicted": "Beginner"
+            }
+          ]
+        },
+        "skill_errors": [],
+        "usage": {
+          "backend": "hosted:nvidia",
+          "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+          "tokens_in": 25060,
+          "tokens_out": 39613,
+          "llm_calls": 0,
+          "cache_hits": 10,
+          "retries": 0
+        }
+      }
+    },
+    {
+      "repo": "abhijain2402/ANN-Regression-Classification",
+      "commit": "461fb76c0842febf70c616d18835602c41f7434d",
+      "backend": "hosted",
+      "resume_only_baseline": {
+        "source": "synthetic resume generated from ground-truth labels; illustrative only",
+        "claimed_skills": [
+          "Deep Learning",
+          "Machine Learning",
+          "Python"
+        ],
+        "metrics": {
+          "skill_detection": {
+            "true_positives": 3,
+            "false_positives": 0,
+            "false_negatives": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "levels": {
+            "compared": 0,
+            "exact_accuracy": null,
+            "within_one_accuracy": null
+          },
+          "citations": {
+            "cited_spans": 0,
+            "matching_label_spans": 0,
+            "label_span_match_rate": null
+          }
+        }
+      },
+      "verified": {
+        "status": "completed",
+        "metrics": {
+          "skill_detection": {
+            "true_positives": 3,
+            "false_positives": 1,
+            "false_negatives": 0,
+            "precision": 0.75,
+            "recall": 1.0,
+            "f1": 0.8571428571428571
+          },
+          "levels": {
+            "compared": 3,
+            "exact_accuracy": 0.3333333333333333,
+            "within_one_accuracy": 1.0
+          },
+          "citations": {
+            "cited_spans": 10,
+            "matching_label_spans": 1,
+            "label_span_match_rate": 0.1
+          }
+        },
+        "predictions": {
+          "Data Engineering": {
+            "level": "Beginner",
+            "evidence": [
+              {
+                "file": "README.md",
+                "lines": [
+                  1,
+                  60
+                ]
+              },
+              {
+                "file": "ANN_Model_regression.ipynb::cell12",
+                "lines": [
+                  1,
+                  3
+                ]
+              }
+            ]
+          },
+          "Deep Learning": {
+            "level": "Beginner",
+            "evidence": [
+              {
+                "file": "ANN_MOdel_classification.ipynb::cell9",
+                "lines": [
+                  1,
+                  4
+                ]
+              },
+              {
+                "file": "ANN_Model_regression.ipynb::cell16",
+                "lines": [
+                  2,
+                  6
+                ]
+              }
+            ]
+          },
+          "Machine Learning": {
+            "level": "Intermediate",
+            "evidence": [
+              {
+                "file": "README.md",
+                "lines": [
+                  1,
+                  60
+                ]
+              },
+              {
+                "file": "ANN_Model_regression.ipynb::cell10",
+                "lines": [
+                  1,
+                  4
+                ]
+              },
+              {
+                "file": "ANN_Model_regression.ipynb::cell8",
+                "lines": [
+                  1,
+                  2
+                ]
+              }
+            ]
+          },
+          "Python": {
+            "level": "Intermediate",
+            "evidence": [
+              {
+                "file": "ANN_MOdel_classification.ipynb::cell13",
+                "lines": [
+                  1,
+                  5
+                ]
+              },
+              {
+                "file": "ANN_Model_regression.ipynb::cell15",
+                "lines": [
+                  1,
+                  5
+                ]
+              },
+              {
+                "file": "ANN_MOdel_classification.ipynb::cell1",
+                "lines": [
+                  1,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        "failures": {
+          "false_positive_skills": [
+            "Data Engineering"
+          ],
+          "missed_ground_truth_skills": [],
+          "level_mismatches": [
+            {
+              "skill": "Deep Learning",
+              "expected": "Intermediate",
+              "predicted": "Beginner"
+            },
+            {
+              "skill": "Python",
+              "expected": "Beginner",
+              "predicted": "Intermediate"
+            }
+          ]
+        },
+        "skill_errors": [],
+        "usage": {
+          "backend": "hosted:nvidia",
+          "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+          "latency_s": 4.127097899998262,
+          "tokens_in": 13045,
+          "tokens_out": 21096,
+          "llm_calls": 0,
+          "cache_hits": 15,
+          "retries": 0
+        }
+      },
+      "verifier_ablation": {
+        "status": "completed",
+        "metrics": {
+          "skill_detection": {
+            "true_positives": 3,
+            "false_positives": 1,
+            "false_negatives": 0,
+            "precision": 0.75,
+            "recall": 1.0,
+            "f1": 0.8571428571428571
+          },
+          "levels": {
+            "compared": 3,
+            "exact_accuracy": 0.3333333333333333,
+            "within_one_accuracy": 1.0
+          },
+          "citations": {
+            "cited_spans": 10,
+            "matching_label_spans": 1,
+            "label_span_match_rate": 0.1
+          }
+        },
+        "predictions": {
+          "Data Engineering": {
+            "level": "Beginner",
+            "evidence": [
+              {
+                "file": "README.md",
+                "lines": [
+                  1,
+                  60
+                ]
+              },
+              {
+                "file": "ANN_Model_regression.ipynb::cell12",
+                "lines": [
+                  1,
+                  3
+                ]
+              }
+            ]
+          },
+          "Deep Learning": {
+            "level": "Beginner",
+            "evidence": [
+              {
+                "file": "ANN_MOdel_classification.ipynb::cell9",
+                "lines": [
+                  1,
+                  4
+                ]
+              },
+              {
+                "file": "ANN_Model_regression.ipynb::cell16",
+                "lines": [
+                  2,
+                  6
+                ]
+              }
+            ]
+          },
+          "Machine Learning": {
+            "level": "Intermediate",
+            "evidence": [
+              {
+                "file": "README.md",
+                "lines": [
+                  1,
+                  60
+                ]
+              },
+              {
+                "file": "ANN_Model_regression.ipynb::cell10",
+                "lines": [
+                  1,
+                  4
+                ]
+              },
+              {
+                "file": "ANN_Model_regression.ipynb::cell8",
+                "lines": [
+                  1,
+                  2
+                ]
+              }
+            ]
+          },
+          "Python": {
+            "level": "Intermediate",
+            "evidence": [
+              {
+                "file": "ANN_MOdel_classification.ipynb::cell13",
+                "lines": [
+                  1,
+                  5
+                ]
+              },
+              {
+                "file": "ANN_Model_regression.ipynb::cell15",
+                "lines": [
+                  1,
+                  5
+                ]
+              },
+              {
+                "file": "ANN_MOdel_classification.ipynb::cell1",
+                "lines": [
+                  1,
+                  2
+                ]
+              }
+            ]
+          },
+          "Testing": {
+            "level": "Beginner",
+            "evidence": []
+          }
+        },
+        "failures": {
+          "false_positive_skills": [
+            "Data Engineering"
+          ],
+          "missed_ground_truth_skills": [],
+          "level_mismatches": [
+            {
+              "skill": "Deep Learning",
+              "expected": "Intermediate",
+              "predicted": "Beginner"
+            },
+            {
+              "skill": "Python",
+              "expected": "Beginner",
+              "predicted": "Intermediate"
+            }
+          ]
+        },
+        "skill_errors": [],
+        "usage": {
+          "backend": "hosted:nvidia",
+          "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+          "tokens_in": 7482,
+          "tokens_out": 14022,
+          "llm_calls": 0,
+          "cache_hits": 5,
+          "retries": 0
+        }
+      }
+    },
+    {
+      "repo": "Ayush-0915/Ayush-Space-Portfolio",
+      "commit": "c357b7e112830c972ca91b44f849fd48a785f30b",
+      "backend": "hosted",
+      "resume_only_baseline": {
+        "source": "synthetic resume generated from ground-truth labels; illustrative only",
+        "claimed_skills": [
+          "APIs / Backend",
+          "Cloud / DevOps",
+          "Frontend",
+          "Git / Collaboration",
+          "LLM Applications",
+          "SQL / Databases",
+          "Testing"
+        ],
+        "metrics": {
+          "skill_detection": {
+            "true_positives": 7,
+            "false_positives": 0,
+            "false_negatives": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "levels": {
+            "compared": 0,
+            "exact_accuracy": null,
+            "within_one_accuracy": null
+          },
+          "citations": {
+            "cited_spans": 0,
+            "matching_label_spans": 0,
+            "label_span_match_rate": null
+          }
+        }
+      },
+      "verified": {
+        "status": "completed",
+        "metrics": {
+          "skill_detection": {
+            "true_positives": 4,
+            "false_positives": 1,
+            "false_negatives": 3,
+            "precision": 0.8,
+            "recall": 0.5714285714285714,
+            "f1": 0.6666666666666666
+          },
+          "levels": {
+            "compared": 4,
+            "exact_accuracy": 0.75,
+            "within_one_accuracy": 1.0
+          },
+          "citations": {
+            "cited_spans": 10,
+            "matching_label_spans": 2,
+            "label_span_match_rate": 0.2
+          }
+        },
+        "predictions": {
+          "Cloud / DevOps": {
+            "level": "Beginner",
+            "evidence": [
+              {
+                "file": ".github/workflows/update-readme.yml",
+                "lines": [
+                  18,
+                  22
+                ]
+              },
+              {
+                "file": "README.md",
+                "lines": [
+                  101,
+                  160
+                ]
+              }
+            ]
+          },
+          "Data Engineering": {
+            "level": "Beginner",
+            "evidence": [
+              {
+                "file": "lib/supabase/repository.ts",
+                "lines": [
+                  51,
+                  110
+                ]
+              },
+              {
+                "file": "lib/supabase/repository.ts",
+                "lines": [
+                  201,
+                  226
+                ]
+              }
+            ]
+          },
+          "Frontend": {
+            "level": "Advanced",
+            "evidence": [
+              {
+                "file": "components/chat/nexus-chat-launcher.tsx",
+                "lines": [
+                  51,
+                  61
+                ]
+              },
+              {
+                "file": "README.md",
+                "lines": [
+                  96,
+                  108
+                ]
+              }
+            ]
+          },
+          "LLM Applications": {
+            "level": "Intermediate",
+            "evidence": [
+              {
+                "file": "app/api/chat/route.ts",
+                "lines": [
+                  253,
+                  257
+                ]
+              }
+            ]
+          },
+          "SQL / Databases": {
+            "level": "Intermediate",
+            "evidence": [
+              {
+                "file": "supabase/migrations/0001_chat_persistence.sql",
+                "lines": [
+                  24,
+                  25
+                ]
+              },
+              {
+                "file": "supabase/migrations/0002_rate_limiting.sql",
+                "lines": [
+                  5,
+                  5
+                ]
+              },
+              {
+                "file": "supabase/migrations/0002_rate_limiting.sql",
+                "lines": [
+                  60,
+                  63
+                ]
+              }
+            ]
+          }
+        },
+        "failures": {
+          "false_positive_skills": [
+            "Data Engineering"
+          ],
+          "missed_ground_truth_skills": [
+            "APIs / Backend",
+            "Git / Collaboration",
+            "Testing"
+          ],
+          "level_mismatches": [
+            {
+              "skill": "Frontend",
+              "expected": "Intermediate",
+              "predicted": "Advanced"
+            }
+          ]
+        },
+        "skill_errors": [],
+        "usage": {
+          "backend": "hosted:nvidia",
+          "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+          "latency_s": 694.7801671999987,
+          "tokens_in": 58516,
+          "tokens_out": 68928,
+          "llm_calls": 17,
+          "cache_hits": 7,
+          "retries": 0
+        }
+      },
+      "verifier_ablation": {
+        "status": "completed",
+        "metrics": {
+          "skill_detection": {
+            "true_positives": 6,
+            "false_positives": 3,
+            "false_negatives": 1,
+            "precision": 0.6666666666666666,
+            "recall": 0.8571428571428571,
+            "f1": 0.75
+          },
+          "levels": {
+            "compared": 6,
+            "exact_accuracy": 0.5,
+            "within_one_accuracy": 1.0
+          },
+          "citations": {
+            "cited_spans": 27,
+            "matching_label_spans": 6,
+            "label_span_match_rate": 0.2222222222222222
+          }
+        },
+        "predictions": {
+          "APIs / Backend": {
+            "level": "Intermediate",
+            "evidence": [
+              {
+                "file": "app/api/chat/route.ts",
+                "lines": [
+                  96,
+                  100
+                ]
+              },
+              {
+                "file": "app/api/chat/route.ts",
+                "lines": [
+                  122,
+                  123
+                ]
+              },
+              {
+                "file": "app/api/chat/route.ts",
+                "lines": [
+                  139,
+                  143
+                ]
+              },
+              {
+                "file": "app/api/chat/route.ts",
+                "lines": [
+                  401,
+                  404
+                ]
+              },
+              {
+                "file": "app/api/contact/route.ts",
+                "lines": [
+                  31,
+                  35
+                ]
+              }
+            ]
+          },
+          "Cloud / DevOps": {
+            "level": "Intermediate",
+            "evidence": [
+              {
+                "file": ".github/workflows/update-readme.yml",
+                "lines": [
+                  18,
+                  22
+                ]
+              },
+              {
+                "file": "README.md",
+                "lines": [
+                  101,
+                  160
+                ]
+              }
+            ]
+          },
+          "Data Engineering": {
+            "level": "Beginner",
+            "evidence": [
+              {
+                "file": "lib/supabase/repository.ts",
+                "lines": [
+                  51,
+                  110
+                ]
+              },
+              {
+                "file": "lib/supabase/repository.ts",
+                "lines": [
+                  201,
+                  226
+                ]
+              }
+            ]
+          },
+          "Deep Learning": {
+            "level": "Beginner",
+            "evidence": [
+              {
+                "file": "components/main/experience.tsx",
+                "lines": [
+                  96,
+                  98
+                ]
+              }
+            ]
+          },
+          "Frontend": {
+            "level": "Advanced",
+            "evidence": [
+              {
+                "file": "components/chat/nexus-chat-launcher.tsx",
+                "lines": [
+                  51,
+                  61
+                ]
+              },
+              {
+                "file": "components/chat/nexus-chat-launcher.tsx",
+                "lines": [
+                  62,
+                  72
+                ]
+              },
+              {
+                "file": "README.md",
+                "lines": [
+                  96,
+                  108
+                ]
+              },
+              {
+                "file": "README.md",
+                "lines": [
+                  221,
+                  233
+                ]
+              },
+              {
+                "file": "README.md",
+                "lines": [
+                  52,
+                  62
+                ]
+              }
+            ]
+          },
+          "Git / Collaboration": {
+            "level": "Intermediate",
+            "evidence": [
+              {
+                "file": ".github/workflows/update-readme.yml",
+                "lines": [
+                  126,
+                  130
+                ]
+              }
+            ]
+          },
+          "LLM Applications": {
+            "level": "Intermediate",
+            "evidence": [
+              {
+                "file": "app/api/chat/route.ts",
+                "lines": [
+                  253,
+                  257
+                ]
+              },
+              {
+                "file": "app/api/chat/route.ts",
+                "lines": [
+                  286,
+                  289
+                ]
+              },
+              {
+                "file": "app/api/chat/route.ts",
+                "lines": [
+                  415,
+                  419
+                ]
+              }
+            ]
+          },
+          "Machine Learning": {
+            "level": "Intermediate",
+            "evidence": [
+              {
+                "file": "components/main/experience.tsx",
+                "lines": [
+                  101,
+                  116
+                ]
+              },
+              {
+                "file": "lib/groq/prompt.ts",
+                "lines": [
+                  53,
+                  60
+                ]
+              },
+              {
+                "file": "constants/index.ts",
+                "lines": [
+                  180,
+                  200
+                ]
+              }
+            ]
+          },
+          "Python": {
+            "level": "Beginner",
+            "evidence": []
+          },
+          "SQL / Databases": {
+            "level": "Intermediate",
+            "evidence": [
+              {
+                "file": "supabase/migrations/0001_chat_persistence.sql",
+                "lines": [
+                  24,
+                  25
+                ]
+              },
+              {
+                "file": "supabase/migrations/0002_rate_limiting.sql",
+                "lines": [
+                  5,
+                  5
+                ]
+              },
+              {
+                "file": "supabase/migrations/0002_rate_limiting.sql",
+                "lines": [
+                  60,
+                  63
+                ]
+              },
+              {
+                "file": "supabase/migrations/0002_rate_limiting.sql",
+                "lines": [
+                  30,
+                  34
+                ]
+              },
+              {
+                "file": "supabase/migrations/0001_chat_persistence.sql",
+                "lines": [
+                  60,
+                  65
+                ]
+              }
+            ]
+          },
+          "Testing": {
+            "level": "Beginner",
+            "evidence": []
+          }
+        },
+        "failures": {
+          "false_positive_skills": [
+            "Data Engineering",
+            "Deep Learning",
+            "Machine Learning"
+          ],
+          "missed_ground_truth_skills": [
+            "Testing"
+          ],
+          "level_mismatches": [
+            {
+              "skill": "Cloud / DevOps",
+              "expected": "Beginner",
+              "predicted": "Intermediate"
+            },
+            {
+              "skill": "Frontend",
+              "expected": "Intermediate",
+              "predicted": "Advanced"
+            },
+            {
+              "skill": "Git / Collaboration",
+              "expected": "Beginner",
+              "predicted": "Intermediate"
+            }
+          ]
+        },
+        "skill_errors": [],
+        "usage": {
+          "backend": "hosted:nvidia",
+          "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+          "tokens_in": 35805,
+          "tokens_out": 45768,
+          "llm_calls": 0,
+          "cache_hits": 11,
+          "retries": 0
+        }
+      }
+    },
+    {
+      "repo": "Raghav0079/Decision-Trees-Car-Evaluation-",
+      "commit": "843fb84be2aeb2aac1d9c2e33978f00349a1c36b",
+      "backend": "hosted",
+      "resume_only_baseline": {
+        "source": "synthetic resume generated from ground-truth labels; illustrative only",
+        "claimed_skills": [
+          "Machine Learning",
+          "Python"
+        ],
+        "metrics": {
+          "skill_detection": {
+            "true_positives": 2,
+            "false_positives": 0,
+            "false_negatives": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "levels": {
+            "compared": 0,
+            "exact_accuracy": null,
+            "within_one_accuracy": null
+          },
+          "citations": {
+            "cited_spans": 0,
+            "matching_label_spans": 0,
+            "label_span_match_rate": null
+          }
+        }
+      },
+      "verified": {
+        "status": "completed",
+        "metrics": {
+          "skill_detection": {
+            "true_positives": 2,
+            "false_positives": 0,
+            "false_negatives": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "levels": {
+            "compared": 2,
+            "exact_accuracy": 1.0,
+            "within_one_accuracy": 1.0
+          },
+          "citations": {
+            "cited_spans": 5,
+            "matching_label_spans": 0,
+            "label_span_match_rate": 0.0
+          }
+        },
+        "predictions": {
+          "Machine Learning": {
+            "level": "Intermediate",
+            "evidence": [
+              {
+                "file": "README.md",
+                "lines": [
+                  33,
+                  35
+                ]
+              },
+              {
+                "file": "README.md",
+                "lines": [
+                  36,
+                  39
+                ]
+              },
+              {
+                "file": "README.md",
+                "lines": [
+                  44,
+                  47
+                ]
+              }
+            ]
+          },
+          "Python": {
+            "level": "Beginner",
+            "evidence": [
+              {
+                "file": "README.md",
+                "lines": [
+                  31,
+                  33
+                ]
+              },
+              {
+                "file": "README.md",
+                "lines": [
+                  62,
+                  64
+                ]
+              }
+            ]
+          }
+        },
+        "failures": {
+          "false_positive_skills": [],
+          "missed_ground_truth_skills": [],
+          "level_mismatches": []
+        },
+        "skill_errors": [],
+        "usage": {
+          "backend": "hosted:nvidia",
+          "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+          "latency_s": 3.6771169000021473,
+          "tokens_in": 7847,
+          "tokens_out": 15534,
+          "llm_calls": 0,
+          "cache_hits": 8,
+          "retries": 0
+        }
+      },
+      "verifier_ablation": {
+        "status": "completed",
+        "metrics": {
+          "skill_detection": {
+            "true_positives": 2,
+            "false_positives": 0,
+            "false_negatives": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "levels": {
+            "compared": 2,
+            "exact_accuracy": 1.0,
+            "within_one_accuracy": 1.0
+          },
+          "citations": {
+            "cited_spans": 5,
+            "matching_label_spans": 0,
+            "label_span_match_rate": 0.0
+          }
+        },
+        "predictions": {
+          "Git / Collaboration": {
+            "level": "Beginner",
+            "evidence": []
+          },
+          "Machine Learning": {
+            "level": "Intermediate",
+            "evidence": [
+              {
+                "file": "README.md",
+                "lines": [
+                  33,
+                  35
+                ]
+              },
+              {
+                "file": "README.md",
+                "lines": [
+                  36,
+                  39
+                ]
+              },
+              {
+                "file": "README.md",
+                "lines": [
+                  44,
+                  47
+                ]
+              }
+            ]
+          },
+          "Python": {
+            "level": "Beginner",
+            "evidence": [
+              {
+                "file": "README.md",
+                "lines": [
+                  31,
+                  33
+                ]
+              },
+              {
+                "file": "README.md",
+                "lines": [
+                  62,
+                  64
+                ]
+              }
+            ]
+          }
+        },
+        "failures": {
+          "false_positive_skills": [],
+          "missed_ground_truth_skills": [],
+          "level_mismatches": []
+        },
+        "skill_errors": [],
+        "usage": {
+          "backend": "hosted:nvidia",
+          "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+          "tokens_in": 3850,
+          "tokens_out": 9609,
+          "llm_calls": 0,
+          "cache_hits": 3,
+          "retries": 0
+        }
+      }
+    }
+  ],
+  "macro_averages": {
+    "hosted:verified": {
+      "repositories": 5,
+      "macro_precision": 0.845,
+      "macro_recall": 0.8031746031746032,
+      "macro_f1": 0.8149223325693914,
+      "macro_exact_level_accuracy": 0.6595238095238095,
+      "macro_within_one_level_accuracy": 1.0,
+      "macro_label_span_match_rate": 0.15
+    },
+    "hosted:verifier_ablation": {
+      "repositories": 5,
+      "macro_precision": 0.8297619047619047,
+      "macro_recall": 0.926984126984127,
+      "macro_f1": 0.8707498383968972,
+      "macro_exact_level_accuracy": 0.638095238095238,
+      "macro_within_one_level_accuracy": 1.0,
+      "macro_label_span_match_rate": 0.13454248366013072
+    }
+  }
+}
