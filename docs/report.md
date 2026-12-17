@@ -1,7 +1,7 @@
 # SkillTrace Evaluation Report
 
-**Status:** Hosted runs complete; local runs in progress.  
-**Evaluation date:** 2026-12-16  
+**Status:** Hosted runs complete; local evaluation paused before completion.
+**Evaluation date:** 2026-12-16
 **Machine-readable results:** `eval/results/hosted_recovery.json`
 
 ## Protocol
@@ -81,6 +81,17 @@ synthetic or owner-provided resume claims created without consulting the labels.
 
 The evaluation covers five repositories and a single pinned snapshot per repository.
 Labels are single-reviewer judgements. The configured local-model comparison is not yet
-complete; results will be added after the local runs finish. Hosted model/provider
-availability and structured-output failures can also affect reproducibility; the evaluator
-records per-skill failures rather than silently treating them as negative predictions.
+complete. The local run was stopped during the FORGE verified condition; no complete local
+report was produced. The shared LLM response cache at `.cache/eval-llm/` is preserved, so
+successful prior responses can be reused on restart.
+
+To resume the local batch from the project root, start Ollama and run:
+
+```powershell
+ollama serve
+.\.venv\Scripts\python.exe -m eval.run_eval --backends local --output eval\results\local_full.json
+```
+
+Hosted model/provider availability and structured-output failures can also affect
+reproducibility; the evaluator records per-skill failures rather than silently treating
+them as negative predictions.
