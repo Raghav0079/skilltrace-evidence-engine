@@ -199,7 +199,7 @@ skilltrace-evidence-engine/
 │   └── results/
 ├── samples/             # own or synthetic resumes only
 └── docs/
-    ├── architecture.png
+    ├── architecture.md
     └── report.md
 ```
 
@@ -225,18 +225,23 @@ python -m skilltrace.cli --repo https://github.com/<user>/<repo> \
 
 ## Build plan
 
-- [ ] Repo scaffold, `config.yaml`, `taxonomy.yaml` with level rubrics
-- [ ] Ingestion and chunking with line numbers
-- [ ] Backend interface + Ollama + Bedrock implementations (latency/token logging)
-- [ ] Evidence retrieval (signals + keyword/embedding search)
-- [ ] Judge prompt and JSON schema
-- [ ] Verifier (programmatic check, then LLM support check)
-- [ ] "Claimed - not verified" merge logic with resume claims
-- [ ] CLI and Streamlit front end
-- [ ] Hand-label ground truth for all evaluation repos
+- [x] Repo scaffold, `config.yaml`, `taxonomy.yaml` with level rubrics
+- [x] Ingestion and chunking with line numbers
+- [x] Backend interface + Ollama + hosted implementations (latency/token logging)
+- [x] Evidence retrieval (signals + keyword search)
+- [x] Judge prompt and JSON schema
+- [x] Verifier (programmatic check, then LLM support check)
+- [x] "Claimed - not verified" merge logic with resume claims
+- [x] CLI and Streamlit front end
+- [x] Hand-label ground truth for all evaluation repos
 - [ ] Run evaluation on both backends, plus verifier ablation and resume-only baseline
 - [ ] Failure analysis, architecture diagram, report
 - [ ] Demo video (3-5 min)
+
+The current evaluation uses a label-derived synthetic resume baseline for parser smoke
+coverage only; an independent resume-only comparison still requires separate synthetic
+claims created without consulting the labels. See `docs/architecture.md` and
+`docs/report.md` for the architecture and current evaluation findings.
 
 ---
 
