@@ -54,7 +54,13 @@ class EvidenceItem(SchemaModel):
     file: str
     start_line: int = Field(ge=1)
     end_line: int = Field(ge=1)
-    quote: str
+    quote: str = Field(
+        min_length=1,
+        json_schema_extra={
+            "description": "Verbatim contiguous source text containing between one and five lines.",
+            "pattern": r"^(?:[^\r\n]*(?:\r\n|\r|\n)){0,4}[^\r\n]*$",
+        },
+    )
     rationale: str
 
     @model_validator(mode="after")

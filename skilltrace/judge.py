@@ -5,10 +5,20 @@ from tenacity import Retrying, retry_if_exception_type, stop_after_attempt
 
 from skilltrace.backends.base import InvalidStructuredResponse, LLMClient
 from skilltrace.config import SkillDefinition
-from skilltrace.prompts import MAX_PROMPT_TOKENS, build_judge_prompt
+from skilltrace.prompts import (
+    MAX_PROMPT_TOKENS,
+    PromptBudgetError,
+    build_judge_prompt,
+    estimate_prompt_tokens,
+)
 from skilltrace.schemas import Chunk, JudgeResult
 
 MAX_RETRIES = 2
+_RETRY_FEEDBACK = (
+    "Correction: the previous JSON failed schema validation. Return corrected JSON. "
+    "Each evidence quote must be a verbatim, contiguous excerpt of 1-5 lines from "
+    "one supplied candidate chunk."
+)
 
 
 class JudgeError(RuntimeError):
@@ -28,13 +38,20 @@ def judge_skill(
     token_budget: int = MAX_PROMPT_TOKENS,
 ) -> JudgeResult:
     """Judge one skill using bounded candidate evidence and structured output."""
-    system, user = build_judge_prompt(skill, candidates, token_budget=token_budget)
+    if token_budget <= 0:
+        raise ValueError("token_budget must be greater than zero")
+    retry_reserve = estimate_prompt_tokens("", _RETRY_FEEDBACK) - estimate_prompt_tokens("", "") + 8
+    retry_budget = token_budget - retry_reserve
+    if retry_budget <= 0:
+        raise PromptBudgetError("Judge token budget is too small to safely retry a response")
+    system, user = build_judge_prompt(skill, candidates, token_budget=retry_budget)
     attempts = 0
 
     def generate() -> JudgeResult:
         nonlocal attempts
         attempts += 1
-        result, _ = client.generate(system, user, JudgeResult, temperature=0.0)
+        request_user = f"{user}\n\n{_RETRY_FEEDBACK}" if attempts > 1 else user
+        result, _ = client.generate(system, request_user, JudgeResult, temperature=0.0)
         if result.skill != skill.name:
             raise InvalidStructuredResponse(
                 f"Expected skill {skill.name!r}, received {result.skill!r}"

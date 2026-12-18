@@ -34,6 +34,13 @@ def test_evidence_quote_is_limited_to_five_lines() -> None:
         )
 
 
+def test_evidence_quote_schema_exposes_five_line_limit_to_models() -> None:
+    """Hosted structured-output providers receive the quote line limit as JSON Schema."""
+    quote_schema = EvidenceItem.model_json_schema()["properties"]["quote"]
+
+    assert quote_schema["pattern"] == r"^(?:[^\r\n]*(?:\r\n|\r|\n)){0,4}[^\r\n]*$"
+
+
 def test_judge_confidence_is_bounded() -> None:
     """Judge confidence must be a probability in the inclusive range 0..1."""
     with pytest.raises(ValidationError):

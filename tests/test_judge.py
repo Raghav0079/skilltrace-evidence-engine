@@ -86,6 +86,34 @@ def test_judge_retries_invalid_json_then_recovers(python_skill: SkillDefinition)
     assert backend.calls == 2
 
 
+def test_judge_repairs_overlong_evidence_quotes_on_retry(
+    python_skill: SkillDefinition,
+) -> None:
+    """A schema retry tells the model how to correct quotes that exceed five lines."""
+    invalid_response = _judge_response()
+    invalid_response["evidence"][0]["quote"] = "\n".join(f"line {number}" for number in range(6))
+    backend = FakeBackend([invalid_response, _judge_response()])
+    request_users: list[str] = []
+    generate = backend.generate
+
+    def record_request(system, user, schema, temperature=0.0):
+        request_users.append(user)
+        return generate(system, user, schema, temperature)
+
+    backend.generate = record_request
+
+    result = judge_skill(
+        backend,
+        python_skill,
+        [_chunk("def greet():\n    return 'hello'\n")],
+    )
+
+    assert result.skill == "Python"
+    assert backend.calls == 2
+    assert "Correction: the previous JSON failed schema validation." in request_users[1]
+    assert "verbatim, contiguous excerpt of 1-5 lines" in request_users[1]
+
+
 def test_judge_records_failure_after_two_retries(python_skill: SkillDefinition) -> None:
     """Persistent invalid output raises a failure containing the attempt count."""
     backend = FakeBackend(["not json", "still not json", "also not json"])
