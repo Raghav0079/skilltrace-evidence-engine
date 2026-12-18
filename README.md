@@ -1,5 +1,7 @@
 # SkillTrace Evidence Engine
 
+[**Live demo**](https://skilltrace-evidence-engine.onrender.com/)
+
 SkillTrace assesses skills using evidence in public GitHub repositories rather than relying
 only on resume claims. It parses a resume PDF, retrieves relevant repository code, evaluates
 skills against a configured taxonomy, and verifies citations before marking evidence as
