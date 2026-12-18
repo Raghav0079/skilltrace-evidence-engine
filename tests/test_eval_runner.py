@@ -1,8 +1,16 @@
 """Offline tests for evaluation runner failure isolation."""
 
 from pathlib import Path
+from types import SimpleNamespace
 
-from eval.runner import RepoSpec, _run_verified, _run_without_verifier
+from eval.metrics import RepoLabel
+from eval.runner import (
+    RepoSpec,
+    _load_backend_config,
+    _run_verified,
+    _run_without_verifier,
+    run_evaluation,
+)
 from skilltrace.backends.fake import FakeBackend
 from skilltrace.schemas import Chunk, JudgeResult, RepoMeta
 
@@ -105,3 +113,80 @@ def test_verifier_ablation_reuses_known_judge_failures(tmp_path: Path, monkeypat
     assert "Python" not in judged_skills
     assert known_failure in errors
     assert set(predictions) == set(judged_skills)
+
+
+def test_evaluation_local_overrides_do_not_change_project_config() -> None:
+    """Local model and output limits apply only to the evaluation config instance."""
+    config_path = PROJECT_ROOT / "config.yaml"
+    original_model = _load_backend_config(config_path, "local", None, None).local.model
+
+    config = _load_backend_config(config_path, "local", "qwen2.5-coder:3b", 2048)
+
+    assert config.local.model == "qwen2.5-coder:3b"
+    assert config.local.num_predict == 2048
+    assert _load_backend_config(config_path, "local", None, None).local.model == original_model
+
+
+def test_evaluation_checkpoints_after_each_condition_and_resumes_completed_work(
+    tmp_path: Path,
+    monkeypatch,
+) -> None:
+    """A completed verified condition is checkpointed before verifier ablation begins."""
+    import eval.runner as runner
+
+    label = RepoLabel(repo=SPEC.repo, commit=COMMIT, skills={})
+    monkeypatch.setattr(runner, "load_taxonomy", lambda _: {})
+    monkeypatch.setattr(runner, "load_evaluation_data", lambda *args: [(SPEC, label)])
+    monkeypatch.setattr(runner, "_write_resume", lambda path, skills: path.touch())
+    monkeypatch.setattr(runner, "parse_resume", lambda *args: {})
+    monkeypatch.setattr(runner, "_resume_only_baseline", lambda *args: {})
+    monkeypatch.setattr(runner, "_profile_predictions", lambda profile: {})
+    monkeypatch.setattr(
+        runner,
+        "_run_verified",
+        lambda *args, **kwargs: (
+            SimpleNamespace(metrics=SimpleNamespace(model_dump=lambda mode: {})),
+            [],
+        ),
+    )
+    monkeypatch.setattr(runner, "_run_without_verifier", lambda *args, **kwargs: ({}, {}, []))
+    checkpoints: list[dict[str, object]] = []
+
+    result = run_evaluation(
+        repos_path=tmp_path / "repos.yaml",
+        labels_dir=tmp_path,
+        config_path=tmp_path / "config.yaml",
+        taxonomy_path=tmp_path / "taxonomy.yaml",
+        cache_dir=tmp_path / "cache",
+        backends=("local",),
+        progress=lambda _: None,
+        on_checkpoint=checkpoints.append,
+    )
+
+    assert result["status"] == "complete"
+    assert len(checkpoints) == 2
+    assert checkpoints[0]["results"][0]["verified"]["status"] == "completed"
+    assert checkpoints[0]["results"][0]["verifier_ablation"]["status"] == "pending"
+    assert checkpoints[1]["results"][0]["verifier_ablation"]["status"] == "completed"
+
+    def unexpected_verified_run(*args, **kwargs):
+        raise AssertionError("completed verified condition should not run again")
+
+    monkeypatch.setattr(runner, "_run_verified", unexpected_verified_run)
+    resumed = run_evaluation(
+        repos_path=tmp_path / "repos.yaml",
+        labels_dir=tmp_path,
+        config_path=tmp_path / "config.yaml",
+        taxonomy_path=tmp_path / "taxonomy.yaml",
+        cache_dir=tmp_path / "cache",
+        backends=("local",),
+        resume_results=[
+            {
+                **checkpoints[0]["results"][0],
+                "verifier_ablation": {"status": "pending"},
+            }
+        ],
+        progress=lambda _: None,
+    )
+
+    assert resumed["status"] == "complete"

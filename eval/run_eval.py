@@ -3,6 +3,9 @@
 import argparse
 import hashlib
 import json
+import os
+import tempfile
+from datetime import UTC, datetime
 from pathlib import Path
 from statistics import mean
 from typing import cast
@@ -92,6 +95,9 @@ def _file_hash(path: Path) -> str:
 def _run_signature(args: argparse.Namespace) -> dict[str, object]:
     """Identify the exact inputs and model settings used by a run."""
     label_hashes = {path.name: _file_hash(path) for path in sorted(args.labels.glob("*.yaml"))}
+    source_files = sorted(
+        [*(PROJECT_ROOT / "eval").rglob("*.py"), *(PROJECT_ROOT / "skilltrace").rglob("*.py")]
+    )
     return {
         "backends": list(args.backends),
         "repos_filter": sorted(args.repos_filter or []),
@@ -102,6 +108,9 @@ def _run_signature(args: argparse.Namespace) -> dict[str, object]:
             "labels": label_hashes,
             "config": _file_hash(args.config),
             "taxonomy": _file_hash(args.taxonomy),
+            "code": {
+                path.relative_to(PROJECT_ROOT).as_posix(): _file_hash(path) for path in source_files
+            },
         },
     }
 
@@ -173,6 +182,12 @@ def _markdown_report(document: dict[str, object]) -> str:
                     f"— | — | failed: {run['error_type']} |"
                 )
                 continue
+            if run["status"] == "pending":
+                lines.append(
+                    f"| {result['repo']} | {result['backend']} | {condition} | — | — | — | — | "
+                    "— | — | pending |"
+                )
+                continue
             metrics = EvaluationMetrics.model_validate(result[condition]["metrics"])
             values = (
                 metrics.skill_detection.precision,
@@ -231,6 +246,9 @@ def _markdown_report(document: dict[str, object]) -> str:
                     f"evaluation failed with {run['error_type']}: {run['error']}"
                 )
                 continue
+            if run["status"] == "pending":
+                lines.append(f"- **{result['repo']} / {result['backend']} / {condition}:** pending")
+                continue
             failures = cast(dict[str, object], run["failures"])
             lines.append(
                 f"- **{result['repo']} / {result['backend']} / {condition}:** "
@@ -253,14 +271,48 @@ def _write_outputs(document: dict[str, object], output: Path) -> None:
         **document,
         "macro_averages": _macro_averages(document["results"]),
     }
-    output.write_text(
+    _atomic_write(
+        output,
         json.dumps(with_macro_averages, indent=2, ensure_ascii=False) + "\n",
-        encoding="utf-8",
     )
-    output.with_suffix(".md").write_text(
-        _markdown_report(with_macro_averages),
-        encoding="utf-8",
-    )
+    _atomic_write(output.with_suffix(".md"), _markdown_report(with_macro_averages))
+
+
+def _atomic_write(path: Path, content: str) -> None:
+    """Replace one output only after its complete contents have been written."""
+    temporary_path: Path | None = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            encoding="utf-8",
+            dir=path.parent,
+            prefix=f".{path.name}.",
+            suffix=".tmp",
+            delete=False,
+        ) as temporary_file:
+            temporary_path = Path(temporary_file.name)
+            temporary_file.write(content)
+        os.replace(temporary_path, path)
+    finally:
+        if temporary_path is not None:
+            temporary_path.unlink(missing_ok=True)
+
+
+def _validate_checkpoint_results(results: list[dict[str, object]]) -> None:
+    """Reject malformed or duplicate repository/backend entries before resuming."""
+    seen: set[tuple[str, str, str]] = set()
+    allowed_statuses = {"completed", "partial", "failed", "pending"}
+    for index, result in enumerate(results):
+        if not all(isinstance(result.get(field), str) for field in ("repo", "commit", "backend")):
+            raise ValueError(f"Checkpoint result {index} is missing its repository identity")
+        key = (result["repo"], result["commit"].casefold(), result["backend"])
+        if key in seen:
+            raise ValueError(f"Checkpoint contains duplicate results for {key[0]} ({key[2]})")
+        seen.add(key)
+        for condition in CONDITIONS:
+            run = result.get(condition)
+            if not isinstance(run, dict) or run.get("status") not in allowed_statuses:
+                raise ValueError(f"Checkpoint result {index} has an invalid {condition} condition")
 
 
 def _load_checkpoint(path: Path, signature: dict[str, object]) -> list[dict[str, object]]:
@@ -277,6 +329,7 @@ def _load_checkpoint(path: Path, signature: dict[str, object]) -> list[dict[str,
     results = document.get("results")
     if not isinstance(results, list) or not all(isinstance(item, dict) for item in results):
         raise ValueError(f"Evaluation checkpoint {path} has an invalid results list")
+    _validate_checkpoint_results(results)
     return results
 
 
@@ -295,18 +348,12 @@ def main() -> int:
         PROJECT_ROOT
         / "eval"
         / "results"
-        / f"evaluation_{__import__('datetime').datetime.now().strftime('%Y%m%dT%H%M%S')}.json"
+        / f"evaluation_{datetime.now(UTC).strftime('%Y%m%dT%H%M%S')}.json"
     )
-    resume_results = _load_checkpoint(output, signature) if args.resume else []
-    initial_document: dict[str, object] = {
-        "schema_version": 1,
-        "generated_at": __import__("datetime").datetime.now(__import__("datetime").UTC).isoformat(),
-        "status": "in_progress",
-        "run_signature": signature,
-        "protocol": {},
-        "results": resume_results,
-    }
-    _write_outputs(initial_document, output)
+    try:
+        resume_results = _load_checkpoint(output, signature) if args.resume else []
+    except ValueError as error:
+        raise SystemExit(str(error)) from error
 
     document = run_evaluation(
         repos_path=args.repos,

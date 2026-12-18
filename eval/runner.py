@@ -406,6 +406,21 @@ def _result_key(result: Mapping[str, object]) -> tuple[str, str, str]:
     return str(result["repo"]), str(result["commit"]).casefold(), str(result["backend"])
 
 
+def _evaluation_protocol() -> dict[str, str]:
+    """Describe the fixed evaluation interpretation in saved artifacts."""
+    return {
+        "repository_snapshot": "Pinned to eval/repos.yaml commit SHAs.",
+        "skill_detection": "Counts only predictions with at least one evidence citation.",
+        "citation_metric": (
+            "Label-span overlap proxy; non-overlap is not conclusive proof of hallucination."
+        ),
+        "resume_only_baseline": (
+            "Illustrative only: synthetic resume claims are derived from ground-truth labels "
+            "and are not an independent accuracy baseline."
+        ),
+    }
+
+
 def run_evaluation(
     *,
     repos_path: str | Path,
@@ -460,6 +475,19 @@ def run_evaluation(
             if (spec.repo, spec.commit.casefold(), backend) in results_by_key
         ]
 
+    def save_checkpoint() -> None:
+        if on_checkpoint is not None:
+            on_checkpoint(
+                {
+                    "schema_version": 1,
+                    "generated_at": datetime.now(UTC).isoformat(),
+                    "status": "in_progress",
+                    "run_signature": dict(run_signature or {}),
+                    "protocol": _evaluation_protocol(),
+                    "results": ordered_results(),
+                }
+            )
+
     with TemporaryDirectory(prefix="skilltrace-eval-") as temporary_directory:
         resume_dir = Path(temporary_directory)
         neutral_resume = resume_dir / "neutral-resume.pdf"
@@ -484,6 +512,7 @@ def run_evaluation(
                     if previous is not None
                     else _resume_only_baseline(label, taxonomy, resume_dir)
                 )
+                ablation_run = previous.get("verifier_ablation") if previous else None
                 verified_run = previous.get("verified") if previous else None
                 if verified_run is None or verified_run["status"] != "completed":
                     progress(f"{spec.repo}@{spec.commit[:8]} ({backend}): verified pipeline")
@@ -519,10 +548,18 @@ def run_evaluation(
                             "skill_errors": verified_errors,
                             "usage": profile.metrics.model_dump(mode="json"),
                         }
+                    results_by_key[key] = {
+                        "repo": spec.repo,
+                        "commit": spec.commit,
+                        "backend": backend,
+                        "resume_only_baseline": baseline,
+                        "verified": verified_run,
+                        "verifier_ablation": ablation_run or {"status": "pending"},
+                    }
+                    save_checkpoint()
                 else:
                     prior_judge_failures = {}
 
-                ablation_run = previous.get("verifier_ablation") if previous else None
                 if ablation_run is None or ablation_run["status"] != "completed":
                     progress(f"{spec.repo}@{spec.commit[:8]} ({backend}): verifier ablation")
                     try:
@@ -551,7 +588,7 @@ def run_evaluation(
                             "usage": ablation_usage,
                         }
 
-                result = {
+                results_by_key[key] = {
                     "repo": spec.repo,
                     "commit": spec.commit,
                     "backend": backend,
@@ -559,49 +596,14 @@ def run_evaluation(
                     "verified": verified_run,
                     "verifier_ablation": ablation_run,
                 }
-                results_by_key[key] = result
-                if on_checkpoint is not None:
-                    on_checkpoint(
-                        {
-                            "schema_version": 1,
-                            "generated_at": datetime.now(UTC).isoformat(),
-                            "status": "in_progress",
-                            "run_signature": dict(run_signature or {}),
-                            "protocol": {
-                                "repository_snapshot": "Pinned to eval/repos.yaml commit SHAs.",
-                                "skill_detection": (
-                                    "Counts only predictions with at least one evidence citation."
-                                ),
-                                "citation_metric": (
-                                    "Label-span overlap proxy; non-overlap is not conclusive "
-                                    "proof of hallucination."
-                                ),
-                                "resume_only_baseline": (
-                                    "Illustrative only: synthetic resume claims are derived from "
-                                    "ground-truth labels and are not an independent accuracy "
-                                    "baseline."
-                                ),
-                            },
-                            "results": ordered_results(),
-                        }
-                    )
+                save_checkpoint()
 
     results = ordered_results()
     return {
         "schema_version": 1,
         "generated_at": datetime.now(UTC).isoformat(),
         "run_signature": dict(run_signature or {}),
-        "protocol": {
-            "repository_snapshot": "Pinned to eval/repos.yaml commit SHAs.",
-            "skill_detection": "Counts only predictions with at least one evidence citation.",
-            "citation_metric": (
-                "Label-span overlap proxy; non-overlap is not conclusive proof of hallucination."
-            ),
-            "resume_only_baseline": (
-                "Illustrative only: synthetic resume claims are derived from ground-truth labels "
-                "and are not an independent accuracy baseline."
-            ),
-        },
+        "protocol": _evaluation_protocol(),
         "status": (
             "partial"
             if any(

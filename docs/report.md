@@ -89,7 +89,16 @@ To resume the local batch from the project root, start Ollama and run:
 
 ```powershell
 ollama serve
-.\.venv\Scripts\python.exe -m eval.run_eval --backends local --output eval\results\local_full.json
+.\.venv\Scripts\python.exe -m eval.run_eval --backends local --local-model qwen2.5-coder:3b --local-output-tokens 2048 --output eval\results\local_full_3b.json
+```
+
+If interrupted, rerun with `--resume` and the same options. Completed verified and
+verifier-ablation conditions are checkpointed independently. Resume is rejected if the
+repositories, labels, config, taxonomy, evaluation settings, or evaluation/pipeline code
+have changed:
+
+```powershell
+.\.venv\Scripts\python.exe -m eval.run_eval --backends local --local-model qwen2.5-coder:3b --local-output-tokens 2048 --output eval\results\local_full_3b.json --resume
 ```
 
 Hosted model/provider availability and structured-output failures can also affect
