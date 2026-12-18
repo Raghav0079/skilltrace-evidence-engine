@@ -91,9 +91,7 @@ def _file_hash(path: Path) -> str:
 
 def _run_signature(args: argparse.Namespace) -> dict[str, object]:
     """Identify the exact inputs and model settings used by a run."""
-    label_hashes = {
-        path.name: _file_hash(path) for path in sorted(args.labels.glob("*.yaml"))
-    }
+    label_hashes = {path.name: _file_hash(path) for path in sorted(args.labels.glob("*.yaml"))}
     return {
         "backends": list(args.backends),
         "repos_filter": sorted(args.repos_filter or []),

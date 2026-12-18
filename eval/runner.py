@@ -444,9 +444,7 @@ def run_evaluation(
 
     cache_path = Path(cache_dir)
     selected_keys = {
-        (spec.repo, spec.commit.casefold(), backend)
-        for spec, _ in dataset
-        for backend in backends
+        (spec.repo, spec.commit.casefold(), backend) for spec, _ in dataset for backend in backends
     }
     results_by_key = {
         _result_key(result): result
