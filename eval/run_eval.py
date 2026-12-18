@@ -1,6 +1,7 @@
 """Run repository evaluations and write per-run results."""
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 from statistics import mean
@@ -60,12 +61,51 @@ def _arguments() -> argparse.Namespace:
         help="Backends to compare; defaults to local and hosted.",
     )
     parser.add_argument(
+        "--local-model",
+        help="Override the local model for this evaluation without editing config.yaml.",
+    )
+    parser.add_argument(
+        "--local-output-tokens",
+        type=int,
+        default=2048,
+        help="Maximum Ollama output tokens per call during evaluation (default: 2048).",
+    )
+    parser.add_argument(
         "--repo",
         action="append",
         dest="repos_filter",
         help="Evaluate only this owner/repo (repeatable). Defaults to all manifest repos.",
     )
+    parser.add_argument(
+        "--resume",
+        action="store_true",
+        help="Resume from an existing --output JSON checkpoint.",
+    )
     return parser.parse_args()
+
+
+def _file_hash(path: Path) -> str:
+    """Return a stable digest for an evaluation input file."""
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _run_signature(args: argparse.Namespace) -> dict[str, object]:
+    """Identify the exact inputs and model settings used by a run."""
+    label_hashes = {
+        path.name: _file_hash(path) for path in sorted(args.labels.glob("*.yaml"))
+    }
+    return {
+        "backends": list(args.backends),
+        "repos_filter": sorted(args.repos_filter or []),
+        "local_model": args.local_model,
+        "local_output_tokens": args.local_output_tokens,
+        "inputs": {
+            "repos": _file_hash(args.repos),
+            "labels": label_hashes,
+            "config": _file_hash(args.config),
+            "taxonomy": _file_hash(args.taxonomy),
+        },
+    }
 
 
 def _macro_averages(results: list[dict[str, object]]) -> dict[str, object]:
@@ -112,6 +152,8 @@ def _markdown_report(document: dict[str, object]) -> str:
         "# SkillTrace Evaluation",
         "",
         f"Generated: {document['generated_at']}",
+        "",
+        f"Run status: {document['status']}",
         "",
         "The resume-only baseline is illustrative: synthetic resume claims were derived from "
         "ground-truth labels. It is not an independent accuracy comparison.",
@@ -206,9 +248,68 @@ def _markdown_report(document: dict[str, object]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def _write_outputs(document: dict[str, object], output: Path) -> None:
+    """Persist JSON and Markdown artifacts, including interrupted-run checkpoints."""
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with_macro_averages = {
+        **document,
+        "macro_averages": _macro_averages(document["results"]),
+    }
+    output.write_text(
+        json.dumps(with_macro_averages, indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
+    output.with_suffix(".md").write_text(
+        _markdown_report(with_macro_averages),
+        encoding="utf-8",
+    )
+
+
+def _load_checkpoint(path: Path, signature: dict[str, object]) -> list[dict[str, object]]:
+    """Load a compatible JSON checkpoint for a resumable run."""
+    try:
+        document = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as error:
+        raise ValueError(f"Unable to read evaluation checkpoint {path}: {error}") from error
+    if not isinstance(document, dict) or document.get("run_signature") != signature:
+        raise ValueError(
+            "Checkpoint inputs or model settings do not match this run; choose a new --output "
+            "path or use the matching options."
+        )
+    results = document.get("results")
+    if not isinstance(results, list) or not all(isinstance(item, dict) for item in results):
+        raise ValueError(f"Evaluation checkpoint {path} has an invalid results list")
+    return results
+
+
 def main() -> int:
     """Execute selected evaluation runs and persist JSON and Markdown outputs."""
     args = _arguments()
+    if args.local_output_tokens <= 0:
+        raise SystemExit("--local-output-tokens must be greater than zero")
+    if args.local_model and "local" not in args.backends:
+        raise SystemExit("--local-model requires --backends local")
+    if args.resume and args.output is None:
+        raise SystemExit("--resume requires an explicit --output path")
+
+    signature = _run_signature(args)
+    output = args.output or (
+        PROJECT_ROOT
+        / "eval"
+        / "results"
+        / f"evaluation_{__import__('datetime').datetime.now().strftime('%Y%m%dT%H%M%S')}.json"
+    )
+    resume_results = _load_checkpoint(output, signature) if args.resume else []
+    initial_document: dict[str, object] = {
+        "schema_version": 1,
+        "generated_at": __import__("datetime").datetime.now(__import__("datetime").UTC).isoformat(),
+        "status": "in_progress",
+        "run_signature": signature,
+        "protocol": {},
+        "results": resume_results,
+    }
+    _write_outputs(initial_document, output)
+
     document = run_evaluation(
         repos_path=args.repos,
         labels_dir=args.labels,
@@ -217,20 +318,15 @@ def main() -> int:
         cache_dir=args.cache_dir,
         backends=tuple(args.backends),
         repo_filter=set(args.repos_filter) if args.repos_filter else None,
+        local_model=args.local_model,
+        local_output_tokens=args.local_output_tokens,
+        resume_results=resume_results,
+        run_signature=signature,
         progress=lambda message: print(message, flush=True),
+        on_checkpoint=lambda checkpoint: _write_outputs(checkpoint, output),
     )
-    document["macro_averages"] = _macro_averages(document["results"])
-
-    output = args.output or (
-        PROJECT_ROOT
-        / "eval"
-        / "results"
-        / f"evaluation_{document['generated_at'].replace(':', '').replace('-', '')[:15]}.json"
-    )
-    output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(json.dumps(document, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    _write_outputs(document, output)
     report_path = output.with_suffix(".md")
-    report_path.write_text(_markdown_report(document), encoding="utf-8")
     print(f"JSON results: {output}")
     print(f"Markdown report: {report_path}")
     return 0 if document["status"] == "complete" else 1

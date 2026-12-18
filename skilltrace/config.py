@@ -21,6 +21,7 @@ class LocalBackendConfig(ConfigModel):
     model: str = Field(min_length=1)
     fallback_model: str | None = None
     num_ctx: int = Field(default=8192, gt=0)
+    num_predict: int | None = Field(default=None, gt=0)
 
 
 class HostedProviderConfig(ConfigModel):

@@ -30,6 +30,7 @@ class OllamaBackend:
         self.model = config.model
         self.fallback_model = config.fallback_model
         self.num_ctx = config.num_ctx
+        self.num_predict = config.num_predict
         self.client = client or Client(host="http://localhost:11434")
         self.max_retries = max_retries
 
@@ -99,6 +100,12 @@ class OllamaBackend:
         tokens_in = 0
         tokens_out = 0
         retry_user = user
+        options: dict[str, int | float] = {
+            "num_ctx": self.num_ctx,
+            "temperature": temperature,
+        }
+        if self.num_predict is not None:
+            options["num_predict"] = self.num_predict
 
         while True:
             response = self.client.chat(
@@ -108,7 +115,7 @@ class OllamaBackend:
                     {"role": "user", "content": retry_user},
                 ],
                 format=schema.model_json_schema(),
-                options={"num_ctx": self.num_ctx, "temperature": temperature},
+                options=options,
             )
             tokens_in += response.prompt_eval_count or 0
             tokens_out += response.eval_count or 0

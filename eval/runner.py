@@ -216,6 +216,26 @@ def _skill_error(skill: str, stage: str, error: Exception) -> dict[str, str]:
     }
 
 
+def _load_backend_config(
+    config_path: Path,
+    backend: Literal["local", "hosted"],
+    local_model: str | None,
+    local_output_tokens: int | None,
+) -> AppConfig:
+    """Apply evaluation-only local model settings without editing config.yaml."""
+    config = load_config(config_path)
+    values = config.model_dump()
+    values["backend"] = backend
+    if backend == "local":
+        if local_model is not None:
+            values["local"]["model"] = local_model
+        if local_output_tokens is not None:
+            values["local"]["num_predict"] = local_output_tokens
+    elif local_model is not None or local_output_tokens is not None:
+        raise ValueError("Local model overrides require the local backend")
+    return AppConfig.model_validate(values)
+
+
 def _run_without_verifier(
     spec: RepoSpec,
     backend: Literal["local", "hosted"],
@@ -223,14 +243,22 @@ def _run_without_verifier(
     taxonomy: Mapping[str, SkillDefinition],
     cache_dir: Path,
     known_judge_failures: Mapping[str, dict[str, str]] | None = None,
+    *,
+    local_model: str | None = None,
+    local_output_tokens: int | None = None,
+    progress: Callable[[str], None] = print,
 ) -> tuple[
     dict[str, tuple[Level | None, Sequence[EvidenceItem]]],
     dict[str, object],
     list[dict[str, str]],
 ]:
     """Run the same retrieval and judge stages, deliberately omitting verification."""
-    config = load_config(config_path)
-    config = AppConfig.model_validate({**config.model_dump(), "backend": backend})
+    config = _load_backend_config(
+        config_path,
+        backend,
+        local_model,
+        local_output_tokens,
+    )
     metadata, chunks = ingest_repo(
         spec.url,
         chunk_lines=config.chunk_lines,
@@ -248,6 +276,7 @@ def _run_without_verifier(
         candidates = retrieve_candidates(chunks, skill, top_k=config.top_k)
         if not candidates:
             continue
+        progress(f"{spec.repo}: {skill.name} judge (verifier ablation)")
         if known_judge_failures and skill.name in known_judge_failures:
             errors.append(known_judge_failures[skill.name])
             continue
@@ -255,6 +284,7 @@ def _run_without_verifier(
             result = judge_skill(metrics_client, skill, candidates)
         except _RUN_ERRORS as error:
             errors.append(_skill_error(skill.name, "judge", error))
+            progress(f"{spec.repo}: {skill.name} judge failed")
         else:
             predictions[result.skill] = (result.level, result.evidence)
 
@@ -307,11 +337,19 @@ def _run_verified(
     config_path: Path,
     taxonomy_path: Path,
     cache_dir: Path,
+    *,
+    local_model: str | None = None,
+    local_output_tokens: int | None = None,
+    progress: Callable[[str], None] = print,
 ) -> tuple[Profile, list[dict[str, str]]]:
     """Run the production stages with per-skill failure isolation for evaluation."""
     started = perf_counter()
-    config = load_config(config_path)
-    config = AppConfig.model_validate({**config.model_dump(), "backend": backend})
+    config = _load_backend_config(
+        config_path,
+        backend,
+        local_model,
+        local_output_tokens,
+    )
     taxonomy = load_taxonomy(taxonomy_path)
     claimed_skills = parse_resume(resume_path, taxonomy)
     repo_metadata, chunks = ingest_repo(
@@ -331,15 +369,18 @@ def _run_verified(
         candidates = retrieve_candidates(chunks, skill, top_k=config.top_k)
         if not candidates:
             continue
+        progress(f"{spec.repo}: {skill.name} judge and verifier")
         try:
             judge_result = judge_skill(metrics_client, skill, candidates)
         except _RUN_ERRORS as error:
             errors.append(_skill_error(skill.name, "judge", error))
+            progress(f"{spec.repo}: {skill.name} judge failed")
             continue
         try:
             verified_results.append(verify_result(metrics_client, skill, judge_result, candidates))
         except _RUN_ERRORS as error:
             errors.append(_skill_error(skill.name, "verifier", error))
+            progress(f"{spec.repo}: {skill.name} verifier failed")
 
     calls = metrics_client.calls
     models = list(dict.fromkeys(call.model for call in calls))
@@ -360,6 +401,11 @@ def _run_verified(
     return profile, errors
 
 
+def _result_key(result: Mapping[str, object]) -> tuple[str, str, str]:
+    """Return the stable identity for one repository/backend evaluation."""
+    return str(result["repo"]), str(result["commit"]).casefold(), str(result["backend"])
+
+
 def run_evaluation(
     *,
     repos_path: str | Path,
@@ -369,7 +415,12 @@ def run_evaluation(
     cache_dir: str | Path,
     backends: Sequence[Literal["local", "hosted"]] = ("local", "hosted"),
     repo_filter: set[str] | None = None,
+    local_model: str | None = None,
+    local_output_tokens: int | None = None,
+    resume_results: Sequence[dict[str, object]] = (),
+    run_signature: Mapping[str, object] | None = None,
     progress: Callable[[str], None] = print,
+    on_checkpoint: Callable[[dict[str, object]], None] | None = None,
 ) -> dict[str, object]:
     """Run verified, verifier-ablation, and illustrative resume-only evaluations."""
     config_file = Path(config_path)
@@ -387,9 +438,30 @@ def run_evaluation(
             raise ValueError(f"Unknown evaluation repositories: {', '.join(sorted(missing))}")
     if not dataset:
         raise ValueError("No repositories selected for evaluation")
+    if local_model is not None or local_output_tokens is not None:
+        if "local" not in backends:
+            raise ValueError("Local model overrides require the local backend")
 
     cache_path = Path(cache_dir)
-    results: list[dict[str, object]] = []
+    selected_keys = {
+        (spec.repo, spec.commit.casefold(), backend)
+        for spec, _ in dataset
+        for backend in backends
+    }
+    results_by_key = {
+        _result_key(result): result
+        for result in resume_results
+        if _result_key(result) in selected_keys
+    }
+
+    def ordered_results() -> list[dict[str, object]]:
+        return [
+            results_by_key[(spec.repo, spec.commit.casefold(), backend)]
+            for spec, _ in dataset
+            for backend in backends
+            if (spec.repo, spec.commit.casefold(), backend) in results_by_key
+        ]
+
     with TemporaryDirectory(prefix="skilltrace-eval-") as temporary_directory:
         resume_dir = Path(temporary_directory)
         neutral_resume = resume_dir / "neutral-resume.pdf"
@@ -398,75 +470,129 @@ def run_evaluation(
             raise ValueError("Neutral synthetic resume unexpectedly contains taxonomy skills")
 
         for spec, label in dataset:
-            baseline = _resume_only_baseline(label, taxonomy, resume_dir)
             for backend in backends:
-                progress(f"{spec.repo}@{spec.commit[:8]} ({backend}): verified pipeline")
-                try:
-                    profile, verified_errors = _run_verified(
-                        spec,
-                        backend,
-                        neutral_resume,
-                        config_file,
-                        taxonomy_file,
-                        cache_path,
-                    )
-                except _RUN_ERRORS as error:
-                    verified_run = _failed_run(error)
-                    prior_judge_failures: dict[str, dict[str, str]] = {}
-                else:
-                    verified_predictions = _profile_predictions(profile)
-                    prior_judge_failures = {
-                        error["skill"]: error
-                        for error in verified_errors
-                        if error["stage"] == "judge"
-                    }
-                    verified_run = {
-                        "status": "partial" if verified_errors else "completed",
-                        "metrics": evaluate_predictions(
-                            label.skills, verified_predictions
-                        ).model_dump(mode="json"),
-                        "predictions": _prediction_summary(verified_predictions),
-                        "failures": _failure_summary(label, verified_predictions),
-                        "skill_errors": verified_errors,
-                        "usage": profile.metrics.model_dump(mode="json"),
-                    }
-                progress(f"{spec.repo}@{spec.commit[:8]} ({backend}): verifier ablation")
-                try:
-                    raw_predictions, ablation_usage, ablation_errors = _run_without_verifier(
-                        spec,
-                        backend,
-                        config_file,
-                        taxonomy,
-                        cache_path,
-                        known_judge_failures=prior_judge_failures,
-                    )
-                except _RUN_ERRORS as error:
-                    ablation_run = _failed_run(error)
-                else:
-                    ablation_run = {
-                        "status": "partial" if ablation_errors else "completed",
-                        "metrics": evaluate_predictions(label.skills, raw_predictions).model_dump(
-                            mode="json"
-                        ),
-                        "predictions": _prediction_summary(raw_predictions),
-                        "failures": _failure_summary(label, raw_predictions),
-                        "skill_errors": ablation_errors,
-                        "usage": ablation_usage,
-                    }
-                results.append(
-                    {
-                        "repo": spec.repo,
-                        "commit": spec.commit,
-                        "backend": backend,
-                        "resume_only_baseline": baseline,
-                        "verified": verified_run,
-                        "verifier_ablation": ablation_run,
-                    }
-                )
+                key = (spec.repo, spec.commit.casefold(), backend)
+                previous = results_by_key.get(key)
+                if (
+                    previous is not None
+                    and previous["verified"]["status"] == "completed"
+                    and previous["verifier_ablation"]["status"] == "completed"
+                ):
+                    progress(f"{spec.repo}@{spec.commit[:8]} ({backend}): already complete")
+                    continue
 
+                baseline = (
+                    previous["resume_only_baseline"]
+                    if previous is not None
+                    else _resume_only_baseline(label, taxonomy, resume_dir)
+                )
+                verified_run = previous.get("verified") if previous else None
+                if verified_run is None or verified_run["status"] != "completed":
+                    progress(f"{spec.repo}@{spec.commit[:8]} ({backend}): verified pipeline")
+                    try:
+                        profile, verified_errors = _run_verified(
+                            spec,
+                            backend,
+                            neutral_resume,
+                            config_file,
+                            taxonomy_file,
+                            cache_path,
+                            local_model=local_model,
+                            local_output_tokens=local_output_tokens,
+                            progress=progress,
+                        )
+                    except _RUN_ERRORS as error:
+                        verified_run = _failed_run(error)
+                        prior_judge_failures: dict[str, dict[str, str]] = {}
+                    else:
+                        verified_predictions = _profile_predictions(profile)
+                        prior_judge_failures = {
+                            error["skill"]: error
+                            for error in verified_errors
+                            if error["stage"] == "judge"
+                        }
+                        verified_run = {
+                            "status": "partial" if verified_errors else "completed",
+                            "metrics": evaluate_predictions(
+                                label.skills, verified_predictions
+                            ).model_dump(mode="json"),
+                            "predictions": _prediction_summary(verified_predictions),
+                            "failures": _failure_summary(label, verified_predictions),
+                            "skill_errors": verified_errors,
+                            "usage": profile.metrics.model_dump(mode="json"),
+                        }
+                else:
+                    prior_judge_failures = {}
+
+                ablation_run = previous.get("verifier_ablation") if previous else None
+                if ablation_run is None or ablation_run["status"] != "completed":
+                    progress(f"{spec.repo}@{spec.commit[:8]} ({backend}): verifier ablation")
+                    try:
+                        raw_predictions, ablation_usage, ablation_errors = _run_without_verifier(
+                            spec,
+                            backend,
+                            config_file,
+                            taxonomy,
+                            cache_path,
+                            known_judge_failures=prior_judge_failures,
+                            local_model=local_model,
+                            local_output_tokens=local_output_tokens,
+                            progress=progress,
+                        )
+                    except _RUN_ERRORS as error:
+                        ablation_run = _failed_run(error)
+                    else:
+                        ablation_run = {
+                            "status": "partial" if ablation_errors else "completed",
+                            "metrics": evaluate_predictions(
+                                label.skills, raw_predictions
+                            ).model_dump(mode="json"),
+                            "predictions": _prediction_summary(raw_predictions),
+                            "failures": _failure_summary(label, raw_predictions),
+                            "skill_errors": ablation_errors,
+                            "usage": ablation_usage,
+                        }
+
+                result = {
+                    "repo": spec.repo,
+                    "commit": spec.commit,
+                    "backend": backend,
+                    "resume_only_baseline": baseline,
+                    "verified": verified_run,
+                    "verifier_ablation": ablation_run,
+                }
+                results_by_key[key] = result
+                if on_checkpoint is not None:
+                    on_checkpoint(
+                        {
+                            "schema_version": 1,
+                            "generated_at": datetime.now(UTC).isoformat(),
+                            "status": "in_progress",
+                            "run_signature": dict(run_signature or {}),
+                            "protocol": {
+                                "repository_snapshot": "Pinned to eval/repos.yaml commit SHAs.",
+                                "skill_detection": (
+                                    "Counts only predictions with at least one evidence citation."
+                                ),
+                                "citation_metric": (
+                                    "Label-span overlap proxy; non-overlap is not conclusive "
+                                    "proof of hallucination."
+                                ),
+                                "resume_only_baseline": (
+                                    "Illustrative only: synthetic resume claims are derived from "
+                                    "ground-truth labels and are not an independent accuracy "
+                                    "baseline."
+                                ),
+                            },
+                            "results": ordered_results(),
+                        }
+                    )
+
+    results = ordered_results()
     return {
         "schema_version": 1,
         "generated_at": datetime.now(UTC).isoformat(),
+        "run_signature": dict(run_signature or {}),
         "protocol": {
             "repository_snapshot": "Pinned to eval/repos.yaml commit SHAs.",
             "skill_detection": "Counts only predictions with at least one evidence citation.",

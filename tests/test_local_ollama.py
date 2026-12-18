@@ -59,7 +59,31 @@ def test_invalid_json_retries_then_validates() -> None:
     assert metrics.tokens_out == 4
     assert len(client.calls) == 2
     assert client.calls[0]["format"] == ReplyPayload.model_json_schema()
-    assert client.calls[0]["options"] == {"num_ctx": 4096, "temperature": 0.0}
+    assert client.calls[0]["options"] == {
+        "num_ctx": 4096,
+        "temperature": 0.0,
+    }
+
+
+def test_ollama_output_limit_is_forwarded_to_generation() -> None:
+    """Configured output limits prevent unbounded local generations."""
+    client = FakeOllamaClient([make_response('{"answer":"ok"}')])
+    backend = OllamaBackend(
+        LocalBackendConfig(
+            model="qwen2.5-coder:3b",
+            num_ctx=4096,
+            num_predict=2048,
+        ),
+        client=client,
+    )
+
+    backend.generate("system", "user", ReplyPayload)
+
+    assert client.calls[0]["options"] == {
+        "num_ctx": 4096,
+        "temperature": 0.0,
+        "num_predict": 2048,
+    }
 
 
 def test_ollama_response_error_uses_configured_fallback() -> None:
