@@ -91,3 +91,16 @@ def test_app_renders_all_skill_statuses_and_verified_citations() -> None:
     assert "Claimed - not verified" in table_content
     assert "Evidence only" in table_content
     assert any("example/repo/src/main.py:1-1" in str(caption.value) for caption in app.caption)
+
+
+def test_status_filter_limits_the_skill_table() -> None:
+    """The results status filter narrows the findings without changing the profile."""
+    app = AppTest.from_file(str(APP_PATH)).run()
+    app.session_state["profiles"] = {"local": _profile_with_all_statuses().model_dump(mode="json")}
+    app.run()
+
+    app.selectbox[0].set_value("Claimed - not verified").run()
+
+    table_content = "\n".join(str(table.value) for table in app.table)
+    assert "Claimed skill" in table_content
+    assert "Verified skill" not in table_content
