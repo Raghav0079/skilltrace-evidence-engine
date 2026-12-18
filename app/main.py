@@ -29,9 +29,12 @@ def _render_styles() -> None:
         [data-testid="stAppViewContainer"] {
             background: #f3f6f3;
         }
+        [data-testid="stHeader"] {
+            background: transparent;
+        }
         [data-testid="stMainBlockContainer"] {
             max-width: 1180px;
-            padding-top: 2rem;
+            padding-top: 4.5rem;
             padding-bottom: 4rem;
         }
         #skilltrace-eyebrow {
